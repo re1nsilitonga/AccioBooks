@@ -1,14 +1,17 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Inter, Geist_Mono, Playfair_Display, Lora, Crimson_Text } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
-const _geist = Geist({ subsets: ["latin"] });
+const _inter = Inter({ subsets: ["latin"], variable: '--font-sans' });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
+const _playfair = Playfair_Display({ subsets: ["latin"], variable: '--font-playfair', weight: ['400', '700'] });
+const _lora = Lora({ subsets: ["latin"], variable: '--font-lora' });
+const _crimson = Crimson_Text({ subsets: ["latin"], variable: '--font-crimson', weight: ['400', '600'] });
 
 export const metadata: Metadata = {
-  title: 'Bibliotheca - Digital Book Library',
-  description: 'Explore our curated collection of digital books. Search, browse, and immerse yourself in timeless literature.',
+  title: 'EigenPustaka - Digital Book Library',
+  description: 'Jelajahi koleksi digital buku di EigenPustaka. Cari, telusuri, dan nikmati literatur terbaik dengan pengalaman modern.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -35,9 +38,9 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body className={`font-sans antialiased`}>
-        {children}
+    <html lang="en" className={`${_inter.variable} ${_geistMono.variable} ${_playfair.variable} ${_lora.variable} ${_crimson.variable}`}>
+      <body className="font-sans antialiased transition-colors duration-500 min-h-screen">
+        <main className="animate-fade-in min-h-screen">{children}</main>
         <Analytics />
       </body>
     </html>

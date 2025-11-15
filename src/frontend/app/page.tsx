@@ -40,27 +40,29 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-warm-cream via-warm-cream to-warm-ivory">
       <Navbar />
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        {loading ? (
-          <div className="flex items-center justify-center py-20">
+     <div className="mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8 py-8 sm:py-12">
+      {loading ? (
+         <div className="flex items-center justify-center min-h-[60vh] animate-fade-in">
             <div className="text-center">
-              <div className="h-12 w-12 animate-spin rounded-full border-4 border-sand border-t-charcoal mx-auto mb-4"></div>
-              <p className="text-warm-taupe">Loading books...</p>
+             <div className="h-12 w-12 animate-spin rounded-full border-4 border-sand border-t-charcoal mx-auto mb-4"></div>
+             <p className="text-warm-taupe text-sm sm:text-base">Loading books...</p>
             </div>
           </div>
         ) : (
           <>
-            <div className="mb-12">
-              <h1 className="mb-3 text-4xl font-light tracking-tight text-charcoal sm:text-5xl">
+           <div className="mb-8 sm:mb-12 animate-fade-in">
+             <h1 className="mb-3 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-charcoal leading-tight" style={{ fontFamily: 'var(--font-playfair)' }}>
                 Discover
               </h1>
-              <p className="text-warm-taupe text-lg max-w-2xl">
+             <p className="text-sm sm:text-base lg:text-lg text-warm-taupe/90 max-w-2xl" style={{ fontFamily: 'var(--font-crimson)' }}>
                 Explore our curated collection of {books.length} digital books. Search, browse, and immerse yourself in timeless literature.
               </p>
             </div>
-            <BookGrid books={currentBooks} />
+            <div className="animate-fade-in" style={{ animationDelay: '0.1s' }}>
+              <BookGrid books={currentBooks} />
+            </div>
             {totalPages > 1 && (
-              <div className="mt-16">
+             <div className="mt-12 sm:mt-16 animate-fade-in" style={{ animationDelay: '0.2s' }}>
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}

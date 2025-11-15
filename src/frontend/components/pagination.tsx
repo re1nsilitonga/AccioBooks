@@ -13,7 +13,7 @@ export function Pagination({
 }: PaginationProps) {
   const getPageNumbers = () => {
     const pages: (number | string)[] = []
-    const maxVisible = 5
+   const maxVisible = 7
 
     if (totalPages <= maxVisible) {
       for (let i = 1; i <= totalPages; i++) {
@@ -38,28 +38,28 @@ export function Pagination({
   }
 
   return (
-    <div className="flex items-center justify-center space-x-2">
+   <div className="flex items-center justify-center space-x-1 sm:space-x-2 flex-wrap">
       <button
         onClick={() => onPageChange(Math.max(1, currentPage - 1))}
         disabled={currentPage === 1}
-        className="p-2 rounded-lg border border-sand hover:bg-sand/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+       className="p-2 sm:p-2 rounded-lg border border-warm-taupe/30 hover:bg-warm-cream hover:border-warm-taupe/60 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer hover:cursor-pointer transition-all duration-200 active:scale-95 transform hover:scale-110"
         aria-label="Previous page"
       >
-        <ChevronLeft size={20} />
+       <ChevronLeft size={18} className="sm:w-5 sm:h-5" />
       </button>
 
-      <div className="flex items-center space-x-1">
+     <div className="flex items-center space-x-1 flex-wrap justify-center">
         {getPageNumbers().map((page, idx) => (
           <button
             key={idx}
             onClick={() => typeof page === 'number' && onPageChange(page)}
             disabled={page === '...'}
-            className={`w-10 h-10 rounded-lg transition-colors ${
+           className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg font-light text-sm transition-all duration-200 ${
               page === currentPage
-                ? 'bg-charcoal text-warm-cream'
-                : page === '...'
+               ? 'bg-charcoal text-warm-cream font-medium shadow-md hover:shadow-lg transform hover:scale-110 cursor-default'
+               : page === '...'
                   ? 'cursor-default'
-                  : 'border border-sand hover:bg-sand/50'
+                 : 'border border-warm-taupe/30 hover:bg-warm-cream hover:border-warm-taupe/60 active:scale-95 cursor-pointer hover:cursor-pointer transform hover:scale-110 hover:shadow-md'
             }`}
             aria-label={`Page ${page}`}
             aria-current={page === currentPage ? 'page' : undefined}
@@ -72,10 +72,10 @@ export function Pagination({
       <button
         onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
         disabled={currentPage === totalPages}
-        className="p-2 rounded-lg border border-sand hover:bg-sand/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+       className="p-2 sm:p-2 rounded-lg border border-warm-taupe/30 hover:bg-warm-cream hover:border-warm-taupe/60 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer hover:cursor-pointer transition-all duration-200 active:scale-95 transform hover:scale-110"
         aria-label="Next page"
       >
-        <ChevronRight size={20} />
+       <ChevronRight size={18} className="sm:w-5 sm:h-5" />
       </button>
     </div>
   )

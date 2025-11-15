@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowLeft, Download, Share2 } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import type { Book } from '@/lib/types'
 
 export default function BookDetail() {
@@ -97,24 +97,15 @@ export default function BookDetail() {
           {/* Cover and Info */}
           <div className="md:col-span-1">
             <div className="sticky top-24 space-y-6">
-              <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-sand/20">
+              <div className="relative w-40 sm:w-48 md:w-56 lg:w-64 aspect-[3/4] mx-auto overflow-hidden rounded-lg bg-sand/20 border border-warm-taupe/20 shadow-md">
                 <Image
                   src={`/${book.cover}`}
                   alt={book.title}
                   fill
                   className="object-cover w-full h-full"
+                  sizes="(max-width: 768px) 160px, (max-width: 1024px) 192px, 224px"
+                  priority
                 />
-              </div>
-
-              <div className="space-y-4">
-                <button className="w-full inline-flex items-center justify-center space-x-2 bg-charcoal text-warm-cream px-6 py-3 rounded-lg hover:bg-charcoal/90 transition-colors font-light">
-                  <Download size={18} />
-                  <span>Download</span>
-                </button>
-                <button className="w-full inline-flex items-center justify-center space-x-2 border border-sand text-charcoal px-6 py-3 rounded-lg hover:bg-sand/50 transition-colors font-light">
-                  <Share2 size={18} />
-                  <span>Share</span>
-                </button>
               </div>
 
               <div className="space-y-3 text-sm">
@@ -131,7 +122,7 @@ export default function BookDetail() {
           {/* Content */}
           <div className="md:col-span-2 space-y-8">
             <div>
-              <h1 className="text-4xl sm:text-5xl font-light text-charcoal mb-4 leading-tight">
+              <h1 className="text-4xl sm:text-5xl font-bold text-charcoal mb-4 leading-tight" style={{ fontFamily: 'var(--font-playfair)' }}>
                 {book.title}
               </h1>
               <div className="w-12 h-1 bg-gradient-to-r from-charcoal to-warm-taupe/50 rounded-full"></div>
@@ -140,15 +131,8 @@ export default function BookDetail() {
             <div className="prose prose-sm max-w-none">
               <div className="space-y-4 text-warm-taupe leading-relaxed">
                 {content ? (
-                  <div className="whitespace-pre-wrap text-sm font-light text-charcoal/80 max-h-96 overflow-y-auto pr-4 custom-scrollbar">
-                    {content.substring(0, 3000)}
-                    {content.length > 3000 && (
-                      <div className="mt-4 text-center">
-                        <p className="text-warm-taupe text-sm">
-                          + {Math.floor((content.length - 3000) / 100)} more pages
-                        </p>
-                      </div>
-                    )}
+                  <div className="bg-card border border-border rounded-lg p-8 max-h-[72vh] overflow-y-auto whitespace-pre-wrap text-sm font-light text-charcoal/90 leading-relaxed custom-scrollbar text-justify" style={{ fontFamily: 'var(--font-crimson)' }}>
+                    {content}
                   </div>
                 ) : (
                   <p className="text-warm-taupe">Content unavailable</p>
@@ -160,7 +144,7 @@ export default function BookDetail() {
 
         {/* Related Books Teaser */}
         <div className="border-t border-sand/30 pt-12">
-          <h2 className="text-2xl font-light text-charcoal mb-6">Continue Exploring</h2>
+          <h2 className="text-2xl font-bold text-charcoal mb-6" style={{ fontFamily: 'var(--font-playfair)' }}>Continue Exploring</h2>
           <Link
             href="/"
             className="inline-flex items-center space-x-2 text-warm-taupe hover:text-charcoal transition-colors font-light"
@@ -170,22 +154,6 @@ export default function BookDetail() {
           </Link>
         </div>
       </div>
-
-      <style jsx>{`
-        .custom-scrollbar::-webkit-scrollbar {
-          width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(160, 140, 110, 0.5);
-          border-radius: 3px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(160, 140, 110, 0.8);
-        }
-      `}</style>
     </main>
   )
 }
