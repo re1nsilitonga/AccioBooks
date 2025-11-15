@@ -63,31 +63,30 @@ function SearchContent() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex items-center space-x-2 text-warm-taupe hover:text-charcoal hover:scale-110 active:scale-95 transition-all duration-300 mb-16 group font-light"
+          className="inline-flex items-center space-x-2 text-warm-taupe hover:text-charcoal transition-colors mb-12"
         >
-          <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform duration-300" />
-          <span className="text-sm">Back to Library</span>
+          <ArrowLeft size={20} />
+          <span className="text-sm font-light">Back to Library</span>
         </Link>
 
         {mode === 'image' ? (
           // Image Search Mode
           <div className="max-w-2xl mx-auto">
             <div className="space-y-8">
-              <div className="text-center space-y-3">
-                <h1 className="text-5xl font-light text-charcoal">
+              <div className="text-center">
+                <h1 className="text-4xl font-light text-charcoal mb-3">
                   Image Search
                 </h1>
-                <div className="w-16 h-1 bg-gradient-to-r from-charcoal to-warm-taupe rounded-full mx-auto"></div>
-                <p className="text-warm-taupe text-lg font-light">
+                <p className="text-warm-taupe text-lg">
                   Upload an image to find similar books
                 </p>
               </div>
 
-              <div className="border-2 border-dashed border-sand rounded-xl p-12 text-center hover:border-warm-taupe hover:bg-sand/10 transition-all duration-300 cursor-pointer group">
+              <div className="border-2 border-dashed border-sand rounded-lg p-12 text-center hover:border-charcoal/50 transition-colors">
                 <div className="space-y-4">
-                  <ImagePlus size={52} className="mx-auto text-warm-taupe group-hover:scale-125 transition-transform duration-300" />
+                  <ImagePlus size={48} className="mx-auto text-warm-taupe" />
                   <div>
-                    <p className="text-charcoal font-light mb-2 text-lg">
+                    <p className="text-charcoal font-light mb-2">
                       Drag and drop an image here
                     </p>
                     <p className="text-warm-taupe text-sm">
@@ -97,9 +96,10 @@ function SearchContent() {
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-sand/20 to-warm-taupe/10 rounded-xl p-6 text-sm text-warm-taupe border border-sand/30">
+              <div className="bg-sand/20 rounded-lg p-6 text-sm text-warm-taupe">
                 <p>
-                  <strong className="text-charcoal">Note:</strong> Image search is currently in demo mode. Use keyword search to find books by title or ID.
+                  <strong>Note:</strong> Image search is currently in demo mode.
+                  Use keyword search to find books by title or ID.
                 </p>
               </div>
             </div>
@@ -107,42 +107,41 @@ function SearchContent() {
         ) : (
           // Keyword Search Mode
           <>
-            <div className="mb-16">
+            <div className="mb-12">
               {query ? (
-                <div className="space-y-4">
-                  <h1 className="text-5xl font-light text-charcoal">
+                <>
+                  <h1 className="text-4xl font-light text-charcoal mb-3">
                     Search Results
                   </h1>
-                  <div className="w-16 h-1 bg-gradient-to-r from-charcoal to-warm-taupe rounded-full"></div>
-                  <p className="text-warm-taupe text-lg font-light">
-                    Found <span className="font-medium text-charcoal">{results.length}</span> book{results.length !== 1 ? 's' : ''} matching <span className="font-medium text-charcoal">"{query}"</span>
+                  <p className="text-warm-taupe">
+                    Found {results.length} book{results.length !== 1 ? 's' : ''}{' '}
+                    matching "{query}"
                   </p>
-                </div>
+                </>
               ) : (
-                <div className="space-y-4">
-                  <h1 className="text-5xl font-light text-charcoal">
+                <>
+                  <h1 className="text-4xl font-light text-charcoal mb-3">
                     Search Books
                   </h1>
-                  <div className="w-16 h-1 bg-gradient-to-r from-charcoal to-warm-taupe rounded-full"></div>
-                  <p className="text-warm-taupe text-lg font-light">
+                  <p className="text-warm-taupe">
                     Enter a title or book ID to search
                   </p>
-                </div>
+                </>
               )}
             </div>
 
             {loading ? (
-              <div className="flex items-center justify-center py-32">
+              <div className="flex items-center justify-center py-20">
                 <div className="text-center">
-                  <div className="h-16 w-16 animate-spin rounded-full border-4 border-sand border-t-charcoal mx-auto mb-6"></div>
-                  <p className="text-warm-taupe font-light text-lg">Searching books...</p>
+                  <div className="h-12 w-12 animate-spin rounded-full border-4 border-sand border-t-charcoal mx-auto mb-4"></div>
+                  <p className="text-warm-taupe">Loading...</p>
                 </div>
               </div>
             ) : query && results.length > 0 ? (
               <>
                 <BookGrid books={currentResults} />
                 {totalPages > 1 && (
-                  <div className="mt-20 pt-12 border-t-2 border-sand/40">
+                  <div className="mt-16">
                     <Pagination
                       currentPage={currentPage}
                       totalPages={totalPages}
@@ -152,19 +151,16 @@ function SearchContent() {
                 )}
               </>
             ) : query ? (
-              <div className="text-center py-32">
-                <div className="space-y-6">
-                  <p className="text-warm-taupe text-xl font-light mb-4">
-                    No books found matching your search
-                  </p>
-                  <Link
-                    href="/"
-                    className="inline-flex items-center space-x-2 text-charcoal hover:text-warm-taupe hover:scale-110 active:scale-95 transition-all duration-300 group font-light text-lg border-b-2 border-charcoal hover:border-warm-taupe"
-                  >
-                    <span>Browse all books</span>
-                    <ArrowLeft size={20} className="rotate-180 group-hover:translate-x-1 transition-transform duration-300" />
-                  </Link>
-                </div>
+              <div className="text-center py-20">
+                <p className="text-warm-taupe text-lg mb-4">
+                  No books found matching your search
+                </p>
+                <Link
+                  href="/"
+                  className="text-charcoal hover:text-warm-taupe transition-colors font-light"
+                >
+                  Browse all books
+                </Link>
               </div>
             ) : null}
           </>

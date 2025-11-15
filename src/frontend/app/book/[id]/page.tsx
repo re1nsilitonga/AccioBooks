@@ -84,20 +84,20 @@ export default function BookDetail() {
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-warm-cream via-warm-cream to-warm-ivory">
-      <div className="mx-auto max-w-6xl px-4 py-6">
+      <div className="mx-auto max-w-6xl px-4 py-8">
         <Link
           href="/"
-          className="inline-flex items-center space-x-2 text-warm-taupe hover:text-charcoal hover:scale-110 active:scale-95 transition-all duration-300 mb-10 group font-light text-xs"
+          className="inline-flex items-center space-x-2 text-warm-taupe hover:text-charcoal transition-colors mb-12"
         >
-          <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform duration-300" />
-          <span>Back to Library</span>
+          <ArrowLeft size={20} />
+          <span className="text-sm font-light">Back to Library</span>
         </Link>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-16">
           {/* Cover and Info */}
           <div className="md:col-span-1">
-            <div className="sticky top-24 space-y-4">
-              <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-gradient-to-br from-sand/30 to-warm-taupe/10 shadow-lg border-2 border-sand/40 group hover:shadow-2xl transition-all duration-300">
+            <div className="sticky top-24 space-y-6">
+              <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-sand/20">
                 <Image
                   src={`/${book.cover}`}
                   alt={book.title}
@@ -106,49 +106,52 @@ export default function BookDetail() {
                 />
               </div>
 
-              <div className="space-y-2">
-                <button className="w-full inline-flex items-center justify-center space-x-2 bg-gradient-to-r from-charcoal to-charcoal/90 text-warm-cream px-5 py-3 rounded-lg hover:shadow-md hover:from-charcoal/95 hover:to-charcoal transition-all duration-300 font-light text-sm transform hover:scale-105 active:scale-95 group">
-                  <Download size={16} className="group-hover:animate-bounce" />
+              <div className="space-y-4">
+                <button className="w-full inline-flex items-center justify-center space-x-2 bg-charcoal text-warm-cream px-6 py-3 rounded-lg hover:bg-charcoal/90 transition-colors font-light">
+                  <Download size={18} />
                   <span>Download</span>
                 </button>
-                <button className="w-full inline-flex items-center justify-center space-x-2 border-2 border-sand bg-warm-cream/60 text-charcoal px-5 py-3 rounded-lg hover:bg-sand/40 hover:shadow-md hover:border-warm-taupe transition-all duration-300 font-light text-sm transform hover:scale-105 active:scale-95 group">
-                  <Share2 size={16} className="group-hover:animate-pulse" />
+                <button className="w-full inline-flex items-center justify-center space-x-2 border border-sand text-charcoal px-6 py-3 rounded-lg hover:bg-sand/50 transition-colors font-light">
+                  <Share2 size={18} />
                   <span>Share</span>
                 </button>
+              </div>
+
+              <div className="space-y-3 text-sm">
+                <div>
+                  <p className="text-warm-taupe text-xs uppercase tracking-wide mb-1">
+                    Book ID
+                  </p>
+                  <p className="text-charcoal font-light">{book.id}</p>
+                </div>
               </div>
             </div>
           </div>
 
           {/* Content */}
-          <div className="md:col-span-2 space-y-6">
-            <div className="bg-gradient-to-br from-warm-cream/80 to-warm-ivory/50 rounded-xl p-7 border-2 border-sand/40 shadow-sm space-y-4">
-              <div>
-                <h1 className="text-3xl sm:text-4xl font-serif font-semibold text-charcoal mb-3 leading-tight">
-                  {book.title}
-                </h1>
-                <div className="w-16 h-1 bg-gradient-to-r from-charcoal via-warm-taupe to-sand rounded-full"></div>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-sand/40 text-xs">
-                <div>
-                  <p className="text-warm-taupe uppercase tracking-wide font-semibold mb-1">ID</p>
-                  <p className="text-charcoal font-light break-all">{book.id}</p>
-                </div>
-                <div className="w-px h-6 bg-sand/40"></div>
-                <div>
-                  <p className="text-warm-taupe uppercase tracking-wide font-semibold mb-1">Format</p>
-                  <p className="text-charcoal font-light">Digital Text</p>
-                </div>
-              </div>
+          <div className="md:col-span-2 space-y-8">
+            <div>
+              <h1 className="text-4xl sm:text-5xl font-light text-charcoal mb-4 leading-tight">
+                {book.title}
+              </h1>
+              <div className="w-12 h-1 bg-gradient-to-r from-charcoal to-warm-taupe/50 rounded-full"></div>
             </div>
 
-            <div className="bg-gradient-to-br from-warm-cream/70 to-sand/15 rounded-xl p-7 border-2 border-sand/40 shadow-sm">
-              <div className="space-y-3">
+            <div className="prose prose-sm max-w-none">
+              <div className="space-y-4 text-warm-taupe leading-relaxed">
                 {content ? (
-                  <div className="whitespace-pre-wrap text-xs font-light text-charcoal/80 max-h-[500px] overflow-y-auto pr-3 custom-scrollbar leading-relaxed">
-                    {content}
+                  <div className="whitespace-pre-wrap text-sm font-light text-charcoal/80 max-h-96 overflow-y-auto pr-4 custom-scrollbar">
+                    {content.substring(0, 3000)}
+                    {content.length > 3000 && (
+                      <div className="mt-4 text-center">
+                        <p className="text-warm-taupe text-sm">
+                          + {Math.floor((content.length - 3000) / 100)} more pages
+                        </p>
+                      </div>
+                    )}
                   </div>
                 ) : (
-                  <p className="text-warm-taupe text-center py-8 font-light text-sm">Content unavailable</p>
+                  <p className="text-warm-taupe">Content unavailable</p>
                 )}
               </div>
             </div>
@@ -156,31 +159,31 @@ export default function BookDetail() {
         </div>
 
         {/* Related Books Teaser */}
-        <div className="border-t-2 border-sand/40 pt-10 mt-8">
-          <h2 className="text-2xl font-serif font-semibold text-charcoal mb-6">Continue Exploring</h2>
+        <div className="border-t border-sand/30 pt-12">
+          <h2 className="text-2xl font-light text-charcoal mb-6">Continue Exploring</h2>
           <Link
             href="/"
-            className="inline-flex items-center space-x-2 text-warm-taupe hover:text-charcoal hover:scale-110 active:scale-95 transition-all duration-300 font-light group border-b-2 border-warm-taupe hover:border-charcoal text-sm"
+            className="inline-flex items-center space-x-2 text-warm-taupe hover:text-charcoal transition-colors font-light"
           >
             <span>Return to Library</span>
-            <ArrowLeft size={16} className="rotate-180 group-hover:translate-x-1 transition-transform duration-300" />
+            <ArrowLeft size={18} className="rotate-180" />
           </Link>
         </div>
       </div>
 
       <style jsx>{`
         .custom-scrollbar::-webkit-scrollbar {
-          width: 8px;
+          width: 6px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
           background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(160, 140, 110, 0.6);
-          border-radius: 4px;
+          background: rgba(160, 140, 110, 0.5);
+          border-radius: 3px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(160, 140, 110, 0.9);
+          background: rgba(160, 140, 110, 0.8);
         }
       `}</style>
     </main>

@@ -8,7 +8,7 @@ interface BookGridProps {
 
 export function BookGrid({ books }: BookGridProps) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 sm:gap-12">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
       {books.map((book) => (
         <Link key={book.id} href={`/book/${book.id}`}>
           <BookCard book={book} />

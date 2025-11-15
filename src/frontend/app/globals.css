@@ -88,8 +88,7 @@
 }
 
 @theme inline {
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Geist', 'Geist Fallback';
   --font-mono: 'Geist Mono', 'Geist Mono Fallback';
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -136,26 +135,4 @@
   body {
     @apply bg-background text-foreground;
   }
-  
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-serif font-semibold;
-  }
-  
-  h1 {
-    @apply text-5xl sm:text-6xl;
-  }
-  
-  h2 {
-    @apply text-3xl sm:text-4xl;
-  }
-  
-  h3 {
-    @apply text-2xl sm:text-3xl;
-  }
-}
-
-/* Ensure navbar is always opaque */
-nav {
-  background-color: #faf8f5 !important;
-  opacity: 1 !important;
 }

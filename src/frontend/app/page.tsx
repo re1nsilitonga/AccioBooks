@@ -40,32 +40,27 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-warm-cream via-warm-cream to-warm-ivory">
       <Navbar />
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {loading ? (
-          <div className="flex items-center justify-center py-32">
+          <div className="flex items-center justify-center py-20">
             <div className="text-center">
-              <div className="h-16 w-16 animate-spin rounded-full border-4 border-sand border-t-charcoal mx-auto mb-6"></div>
-              <p className="text-warm-taupe text-lg font-light">Loading your library...</p>
+              <div className="h-12 w-12 animate-spin rounded-full border-4 border-sand border-t-charcoal mx-auto mb-4"></div>
+              <p className="text-warm-taupe">Loading books...</p>
             </div>
           </div>
         ) : (
           <>
-            <div className="mb-16">
-              <div className="space-y-4">
-                <div>
-                  <h1 className="mb-2 text-5xl sm:text-6xl font-light tracking-tight text-charcoal">
-                    Discover
-                  </h1>
-                  <div className="w-20 h-1.5 bg-gradient-to-r from-charcoal via-warm-taupe to-sand rounded-full"></div>
-                </div>
-                <p className="text-warm-taupe text-lg max-w-2xl font-light leading-relaxed">
-                  Explore our curated collection of <span className="font-medium text-charcoal">{books.length}</span> digital books. Search, browse, and immerse yourself in timeless literature.
-                </p>
-              </div>
+            <div className="mb-12">
+              <h1 className="mb-3 text-4xl font-light tracking-tight text-charcoal sm:text-5xl">
+                Discover
+              </h1>
+              <p className="text-warm-taupe text-lg max-w-2xl">
+                Explore our curated collection of {books.length} digital books. Search, browse, and immerse yourself in timeless literature.
+              </p>
             </div>
             <BookGrid books={currentBooks} />
             {totalPages > 1 && (
-              <div className="mt-20 pt-12 border-t-2 border-sand/40">
+              <div className="mt-16">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}

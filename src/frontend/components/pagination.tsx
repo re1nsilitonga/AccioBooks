@@ -42,7 +42,7 @@ export function Pagination({
       <button
         onClick={() => onPageChange(Math.max(1, currentPage - 1))}
         disabled={currentPage === 1}
-        className="p-2 rounded-lg border-2 border-sand bg-warm-cream/50 text-charcoal hover:bg-sand/40 hover:border-warm-taupe hover:shadow-md disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer"
+        className="p-2 rounded-lg border border-sand hover:bg-sand/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         aria-label="Previous page"
       >
         <ChevronLeft size={20} />
@@ -54,12 +54,12 @@ export function Pagination({
             key={idx}
             onClick={() => typeof page === 'number' && onPageChange(page)}
             disabled={page === '...'}
-            className={`w-10 h-10 rounded-lg transition-all duration-300 transform hover:scale-110 active:scale-95 font-light ${
+            className={`w-10 h-10 rounded-lg transition-colors ${
               page === currentPage
-                ? 'bg-gradient-to-br from-charcoal to-charcoal/90 text-warm-cream shadow-lg hover:shadow-xl cursor-default'
+                ? 'bg-charcoal text-warm-cream'
                 : page === '...'
-                  ? 'cursor-default text-warm-taupe'
-                  : 'border-2 border-sand bg-warm-cream/50 text-charcoal hover:bg-sand/40 hover:border-warm-taupe hover:shadow-md cursor-pointer'
+                  ? 'cursor-default'
+                  : 'border border-sand hover:bg-sand/50'
             }`}
             aria-label={`Page ${page}`}
             aria-current={page === currentPage ? 'page' : undefined}
@@ -72,7 +72,7 @@ export function Pagination({
       <button
         onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
         disabled={currentPage === totalPages}
-        className="p-2 rounded-lg border-2 border-sand bg-warm-cream/50 text-charcoal hover:bg-sand/40 hover:border-warm-taupe hover:shadow-md disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer"
+        className="p-2 rounded-lg border border-sand hover:bg-sand/50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         aria-label="Next page"
       >
         <ChevronRight size={20} />
