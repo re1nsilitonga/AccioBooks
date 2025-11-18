@@ -3,48 +3,54 @@ from PIL import Image
 from pathlib import Path
 
 # ============================================================
-#  POWER ITERATION UNTUK MATRIKS SIMETRIS
+#  POWER ITERATION
 # ============================================================
-def iterasiDayaSimetris(Matriks, maks_iter=2000, toleransi=1e-9, seed=0):
-    n = Matriks.shape[0]
-    rng = np.random.RandomState(seed)
+def powerIteration(A: np.ndarray, num_iterations: int, toleransi: float=1e-9) -> tuple[float, np.ndarray]:
+    n = A.shape[0]
+    b_k = np.random.rand(n)
+    b_k /= np.linalg.norm(b_k) # Normalisasi awal
 
-    # vektor random awal
-    Vektor = rng.randn(n)
-    Vektor /= np.linalg.norm(Vektor)
+    prev_lam = None
 
-    prev = None
+    for _ in range(num_iterations):
+        # calculate the matrix-by-vector product Ab_k
+        b_k1 = A @ b_k
 
-    for _ in range(maks_iter):
-        Av = Matriks @ Vektor
-        norm = np.linalg.norm(Av)
+        # calculate the norm
+        norm = np.linalg.norm(b_k1)
+        
         if norm == 0:
-            return 0.0, np.zeros_like(Vektor)
+            return 0.0, np.zeros_like(b_k)
 
-        VektorBaru = Av / norm
-        lam = VektorBaru @ (Matriks @ VektorBaru)
+        # re normalize the vector
+        b_k = b_k1 / norm
+        
+        # Hitung Nilai Eigen (Lambda) menggunakan Rayleigh Quotient
+        NilaiEigen = b_k @ (A @ b_k) 
 
-        # cek konvergensi
-        if prev is not None and abs(lam - prev) < toleransi:
-            return lam, VektorBaru
+        # 5. Cek Konvergensi
+        if prev_lam is not None and abs(NilaiEigen - prev_lam) < toleransi:
+             return NilaiEigen, b_k
 
-        prev = lam
-        Vektor = VektorBaru
-
-    return lam, Vektor
+        prev_lam = NilaiEigen
+        
+    return NilaiEigen, b_k # Mengembalikan hasil setelah iterasi maksimum
 
 
 # ============================================================
-#  AMBIL TOP-k EIGENVALUE & EIGENVECTOR (DEFLATION)
+#  AMBIL TOP-k EIGENVALUE & EIGENVECTOR
 # ============================================================
 def ambilTopKEigen(Matriks, k):
     Matriks = Matriks.copy()
     ArrayEigenvalue = []
     ArrayEigenvektor = []
 
+    MAX_ITER = 2000
+    TOLERANSI = 1e-9
+
     for i in range(k):
-        lam, Vektor = iterasiDayaSimetris(Matriks, seed=i+10)
-        if lam < 1e-12:  # jika sangat kecil → berhenti
+        lam, Vektor = powerIteration(Matriks, num_iterations=MAX_ITER, toleransi=TOLERANSI)
+        if lam < 1e-12:
             break
 
         Vektor /= np.linalg.norm(Vektor)
@@ -62,16 +68,6 @@ def ambilTopKEigen(Matriks, k):
 #  PROSES PCA UNTUK EIGENCOVER
 # ============================================================
 def pcaCovers(MatriksGambar, k, folderSimpan="data/debug"):
-    """
-    Input:
-        MatriksGambar : matriks (d × N), tiap kolom 1 gambar
-        k : jumlah komponen utama
-    Output:
-        MeanVektor : (d)
-        Uk : (d × k) basis eigencover
-        Koefisien : (N × k) representasi tiap gambar
-        ArrayEigenvalue : (k)
-    """
     folderSimpan = Path(folderSimpan)
     folderSimpan.mkdir(parents=True, exist_ok=True)
 
@@ -111,6 +107,3 @@ def pcaCovers(MatriksGambar, k, folderSimpan="data/debug"):
 
     return MeanVektor, Uk, Koefisien, ArrayEigenvalue
 
-
-if __name__ == "__main__":
-    print("File ini bukan dijalankan langsung. Gunakan eigen_covers_preprocess.py")

@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 from PIL import Image
 import numpy as np
-import sys
 
 
 def loadGambar(fileJSON="data/books.json", fileCovers="data/covers"):
@@ -63,20 +62,20 @@ def matriksKolom(ArrayGambar):
     return ArrayID, MatGambar
 
 
-if __name__ == "__main__":
-    fileJSON = "data/books.json"
-    fileCovers = "data/covers"
+# if __name__ == "__main__":
+#     fileJSON = "data/books.json"
+#     fileCovers = "data/covers"
 
-    if len(sys.argv) >= 2:
-        fileJSON = sys.argv[1]
-    if len(sys.argv) >= 3:
-        fileCovers = sys.argv[2]
+#     if len(sys.argv) >= 2:
+#         fileJSON = sys.argv[1]
+#     if len(sys.argv) >= 3:
+#         fileCovers = sys.argv[2]
 
-    print("=== MULAI PROSES LOAD GAMBAR ===")
-    print(f"File JSON: {fileJSON}")
-    print(f"Folder Cover: {fileCovers}")
+#     print("=== MULAI PROSES LOAD GAMBAR ===")
+#     print(f"File JSON: {fileJSON}")
+#     print(f"Folder Cover: {fileCovers}")
 
-    ArrayGambar = loadGambar(fileJSON, fileCovers)
-    ArrayID, MatGambar = matriksKolom(ArrayGambar)
+#     ArrayGambar = loadGambar(fileJSON, fileCovers)
+#     ArrayID, MatGambar = matriksKolom(ArrayGambar)
 
-    print("=== SELESAI LOAD GAMBAR ===")
+#     print("=== SELESAI LOAD GAMBAR ===")

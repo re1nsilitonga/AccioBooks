@@ -66,7 +66,7 @@ def Preprocessing(
     ArrayID, MatriksGambar = matriksKolom(ArrayGambar)
     print(f"MatriksGambar shape: {MatriksGambar.shape}")
 
-    # 3) PCA manual
+    # 3) PCA 
     print("\n[STEP 3] Menghitung PCA...")
     MeanVektor, Uk, Koefisien, ArrayEigenvalue = pcaCovers(MatriksGambar, jumlahKomponen)
     print(f"Uk shape: {Uk.shape}")
@@ -81,9 +81,9 @@ def Preprocessing(
     print("\n[STEP 5] Menyimpan semua output PCA...")
     simpanPreprocessing(ArrayID, MeanVektor, Uk, Koefisien, ArrayEigenvalue, folderSimpan)
 
-    print("\n========================================")
-    print("       PREPROCESSING SELESAI")
-    print("========================================")
+    print("\n==========================================")
+    print("          PREPROCESSING SELESAI           ")
+    print("==========================================")
 
 
 # Run jika file ini dipanggil langsung
