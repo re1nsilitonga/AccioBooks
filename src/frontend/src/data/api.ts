@@ -5,7 +5,7 @@ import type { Book, SearchMode } from "../types";
 // const API_URL = 'http://localhost:8080/api';
 
 // Data dummy 3 buku dulu
-const text1: string = `The United States Declaration of Independence was the first E-text released by Project Gutenberg, early in 1971. The title was stored in an emailed instruction set which required a tape or diskpack be hand mounted for retrieval. The disk pack was the size of a large cake in a cake carrier, cost $1500, and contained 5 megabytes, of which this file took 1-2%. Two tape backups were kept plus one on paper tape. The 10,000 files we hope to have online by the end of 2001 should take about 1-2% of a comparably priced drive in 2001.
+export const text1: string = `The United States Declaration of Independence was the first E-text released by Project Gutenberg, early in 1971. The title was stored in an emailed instruction set which required a tape or diskpack be hand mounted for retrieval. The disk pack was the size of a large cake in a cake carrier, cost $1500, and contained 5 megabytes, of which this file took 1-2%. Two tape backups were kept plus one on paper tape. The 10,000 files we hope to have online by the end of 2001 should take about 1-2% of a comparably priced drive in 2001.
 
 This file was never copyrighted, Sharewared, etc., and is thus for all to use and copy in any manner they choose. Please feel free to make your own edition using this as a base.
 
@@ -13,10 +13,7 @@ In my research for creating this transcription of our first Etext, I have come a
 
 The resulting document has several misspellings removed from those parchment "facsimiles" I used back in 1971, and which I should not be able to easily find at this time, including "Brittain."`;
 
-const text2: string = `THE MILLENNIUM FULCRUM EDITION 3.0
-
-Contents
-
+export const text2: string = `
  CHAPTER I.     Down the Rabbit-Hole
  CHAPTER II.    The Pool of Tears
  CHAPTER III.   A Caucus-Race and a Long Tale
@@ -30,7 +27,7 @@ Contents
  CHAPTER XI.    Who Stole the Tarts?
  CHAPTER XII.   Alice's Evidence`;
 
-const text3: string = `DRAMATIS PERSONÆ.
+export const text3: string = `
 (_As arranged before commencement of game._)
 
 WHITE                        RED.
