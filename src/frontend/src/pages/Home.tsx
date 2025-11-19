@@ -3,7 +3,7 @@ import Navbar from "../components/Navbar";
 import BookCard from "../components/BookCard";
 import Layout from "../components/Layout";
 import type { Book, SearchMode } from "../types";
-import { getBooks, searchBooks, searchByImage } from "../data/api";
+import { getBooks, searchBooks, searchByImage, fetchBooks } from "../data/api";
 import { ChevronLeft, ChevronRight, ArrowLeft, X } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 
@@ -43,13 +43,18 @@ const Home: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!isSearchActive) fetchBooks(currentPage);
+    if (!isSearchActive) loadBooks(currentPage);
   }, [currentPage, isSearchActive]);
 
-  const fetchBooks = async (page: number) => {
+  const loadBooks = async (page: number) => {
     setLoading(true);
     try {
-      const data = await getBooks(page);
+      let data: Book[] = [];
+      try {
+        data = await fetchBooks(page, 20);
+      } catch {
+        data = await getBooks(page);
+      }
       setBooks(data);
     } catch (error) {
       console.error(error);

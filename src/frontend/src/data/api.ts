@@ -142,3 +142,16 @@ export const searchByImage = async (file: File) => {
   return (data.matches ?? []) as Book[];
 };
 
+export const fetchBook = async (id: number) => {
+  const res = await fetch(`${BASE_URL}/api/book/${id}`);
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  return (await res.json()) as Book;
+};
+
+export const fetchBooks = async (page: number = 1, size: number = 20) => {
+  const res = await fetch(`${BASE_URL}/api/books?page=${page}&size=${size}`);
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  const data = await res.json();
+  return data.books as Book[];
+};
+

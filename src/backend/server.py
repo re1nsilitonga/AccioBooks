@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 import sys
 import json
+from src.backend.ImageProcess.image_search import search_image as search_image_func
 
 # ======== SETUP FASTAPI ========
 app = FastAPI()
@@ -22,7 +23,7 @@ BACKEND_DIR = Path(__file__).resolve().parent
 IMAGE_PROCESS_DIR = BACKEND_DIR / "ImageProcess"
 MAKEDATA_SCRIPT = IMAGE_PROCESS_DIR / "main.py"
 SEARCH_SCRIPT = IMAGE_PROCESS_DIR / "image_search.py"
-ROOT_DIR = BACKEND_DIR.parents[2]
+ROOT_DIR = BACKEND_DIR.parents[1]
 DATA_DIR = ROOT_DIR / "data"
 app.mount("/static", StaticFiles(directory=DATA_DIR), name="static")
 
@@ -32,17 +33,82 @@ PYTHON = sys.executable  # Python interpreter yang lagi jalan
 # ======== 1. Run preprocessor saat server start ========
 @app.on_event("startup")
 def generate_preproc():
-    print("[BACKEND] Generating preprocessed data...")
-
+    preproc_dir = DATA_DIR / "preproc"
+    required = [
+        preproc_dir / "image_mean.npy",
+        preproc_dir / "Uk.npy",
+        preproc_dir / "image_coeffs.npy",
+        preproc_dir / "eigenvalues.npy",
+        preproc_dir / "image_ids.json",
+    ]
+    if all(p.exists() for p in required):
+        return
     subprocess.run([PYTHON, str(MAKEDATA_SCRIPT)], check=True)
-
-    print("[BACKEND] Preprocessing done.")
 
 
 # ======== 2. Endpoint test ========
 @app.get("/")
 def ping():
     return {"message": "Backend is running"}
+
+# ======== Books endpoints ========
+@app.get("/api/books")
+def list_books(page: int = 1, size: int = 20):
+    books_file = DATA_DIR / "books.json"
+    if not books_file.exists():
+        return {"books": [], "page": page, "size": size, "total": 0}
+
+    with open(books_file, "r", encoding="utf-8") as f:
+        books_meta = json.load(f)
+
+    items = []
+    for bid, meta in books_meta.items():
+        cover = meta.get("cover", "")
+        cover_name = Path(cover).name if cover else ""
+        items.append({
+            "id": int(bid) if str(bid).isdigit() else bid,
+            "title": meta.get("title", ""),
+            "author": meta.get("author", ""),
+            "synopsis": meta.get("synopsis", ""),
+            "content": "",
+            "cover_image": f"http://localhost:8000/static/{cover}" if cover else "",
+        })
+
+    items.sort(key=lambda x: x["id"] if isinstance(x["id"], int) else 0)
+    start = (page - 1) * size
+    end = start + size
+    return {"books": items[start:end], "page": page, "size": size, "total": len(items)}
+
+@app.get("/api/book/{book_id}")
+def get_book(book_id: int):
+    books_file = DATA_DIR / "books.json"
+    if not books_file.exists():
+        return {}
+
+    with open(books_file, "r", encoding="utf-8") as f:
+        books_meta = json.load(f)
+
+    meta = books_meta.get(str(book_id), {})
+    cover = meta.get("cover", "")
+    txt_path = meta.get("txt", "")
+    content = ""
+    if txt_path:
+        txt_file = DATA_DIR / txt_path
+        if txt_file.exists():
+            try:
+                content = txt_file.read_text(encoding="utf-8")
+            except Exception:
+                content = ""
+
+    cover_url = f"http://localhost:8000/static/{cover}" if cover else ""
+    return {
+        "id": book_id,
+        "title": meta.get("title", ""),
+        "author": meta.get("author", ""),
+        "synopsis": meta.get("synopsis", ""),
+        "content": content,
+        "cover_image": cover_url,
+    }
 
 
 # ======== 3. SEARCH IMAGE ENDPOINT ========
@@ -54,33 +120,11 @@ async def search_image(file: UploadFile = File(...)):
     with open(temp_file, "wb") as f:
         f.write(await file.read())
 
-    # Call image_search.py
-    result = subprocess.run(
-        [PYTHON, str(SEARCH_SCRIPT), str(temp_file)],
-        capture_output=True,
-        text=True
-    )
-
-    output_text = result.stdout
-
-    lines = [l.strip() for l in output_text.splitlines()]
-    matches = []
-    parsing = False
-    for line in lines:
-        if line.startswith("[RESULT]"):
-            parsing = True
-            continue
-        if parsing and line:
-            try:
-                left, right = line.split("|")
-                book_id_str = left.split("=")[-1].strip()
-                cosine_str = right.split("=")[-1].strip()
-                matches.append({
-                    "id": book_id_str,
-                    "similarity": float(cosine_str)
-                })
-            except Exception:
-                pass
+    try:
+        top = search_image_func(str(temp_file), preproc_dir=str(DATA_DIR / "preproc"), k=5)
+        matches = [{"id": str(img_id), "similarity": float(score)} for score, img_id in top]
+    except Exception:
+        matches = []
 
     books_file = DATA_DIR / "books.json"
     books_meta = {}
@@ -100,7 +144,7 @@ async def search_image(file: UploadFile = File(...)):
             "author": meta.get("author", ""),
             "synopsis": meta.get("synopsis", ""),
             "content": meta.get("content", ""),
-            "cover_image": f"/static/covers/{cover_name}" if cover_name else "",
+            "cover_image": f"http://localhost:8000/static/covers/{cover_name}" if cover_name else "",
             "similarity": m.get("similarity", 0.0)
         })
 

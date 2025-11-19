@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import type { Book } from "../types";
-import { text1, text2, text3 } from "../data/api";
+import { fetchBook } from "../data/api";
 import BookCard from "../components/BookCard";
 import Layout from "../components/Layout";
 
@@ -14,55 +14,17 @@ const Detail: React.FC = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-
-    // SIMULASI FRONTEND
-    setTimeout(() => {
+    const load = async () => {
       const bookId = Number(id);
-      let selectedBook: Book;
-
-      if (bookId === 2) {
-        selectedBook = {
-          id: 2,
-          title: "Alice in Wonderland",
-          author: "Lewis Carroll",
-          synopsis: text2,
-          content: "THE MILLENNIUM FULCRUM EDITION 3.0",
-          cover_image: "/11.jpg",
-        };
-      } else if (bookId === 3) {
-        selectedBook = {
-          id: 3,
-          title: "Through the Looking Glass",
-          author: "Lewis Carroll",
-          synopsis: text3,
-          content: "DRAMATIS PERSONÆ",
-          cover_image: "/12.jpg",
-        };
-      } else {
-        selectedBook = {
-          id: 1,
-          title: "The Declaration of Independence",
-          author: "Thomas Jefferson",
-          synopsis: text1,
-          content: "The United States Declaration of Independence",
-          cover_image: "/1.jpg",
-        };
+      try {
+        const b = await fetchBook(bookId);
+        setBook(b);
+      } catch (e) {
+        console.error(e);
       }
-
-      setBook(selectedBook);
-
-      setRecommendations(
-        Array.from({ length: 4 }).map((_, i) => ({
-          id: i + 100,
-          title: "Related Book " + (i + 1),
-          author: "Unknown Author",
-          synopsis: "...",
-          content: "",
-          cover_image: "/1.jpg",
-          similarity: 0.98 - i * 0.05,
-        }))
-      );
-    }, 300);
+      setRecommendations([]);
+    };
+    load();
   }, [id]);
 
   if (!book)
