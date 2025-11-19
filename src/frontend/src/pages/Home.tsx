@@ -186,7 +186,6 @@ const Home: React.FC = () => {
                 </p>
               </motion.div>
             </div>
-            // Bikin buku muter (animasi scroll)
             <div className="w-full lg:w-1/2 relative h-[450px] flex items-center justify-center perspective-1000">
               <motion.div
                 style={{ y: yParallax }}
@@ -266,7 +265,6 @@ const Home: React.FC = () => {
             )}
           </>
         )}
-        // Paginasi
         {!loading && books.length > 0 && totalPages > 1 && !isSearchActive && (
           <div className="flex justify-center items-center mt-16 gap-2">
             <button

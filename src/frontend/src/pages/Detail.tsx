@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import type { Book } from "../types";
+import { text1, text2, text3 } from "../data/api";
 import BookCard from "../components/BookCard";
 import Layout from "../components/Layout";
 
@@ -24,9 +25,8 @@ const Detail: React.FC = () => {
           id: 2,
           title: "Alice in Wonderland",
           author: "Lewis Carroll",
-          synopsis: "Alice falls through a rabbit hole...",
-          content:
-            "ALICE'S ADVENTURES IN WONDERLAND\n\nAlice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, 'and what is the use of a book,' thought Alice 'without pictures or conversation?'\n\nSo she was considering in her own mind (as well as she could, for the hot day made her feel very sleepy and stupid), whether the pleasure of making a daisy-chain would be worth the trouble of getting up and picking the daisies, when suddenly a White Rabbit with pink eyes ran close by her.\n\nThere was nothing so VERY remarkable in that; nor did Alice think it so VERY much out of the way to hear the Rabbit say to itself, 'Oh dear! Oh dear! I shall be too late!' (when she thought it over afterwards, it occurred to her that she ought to have wondered at this, but at the time it all seemed quite natural); but when the Rabbit actually TOOK A WATCH OUT OF ITS WAISTCOAT-POCKET, and looked at it, and then hurried on, Alice started to her feet, for it flashed across her mind that she had never before seen a rabbit with either a waistcoat-pocket, or a watch to take out of it, and burning with curiosity, she ran across the field after it, and fortunately was just in time to see it pop down a large rabbit-hole under the hedge.",
+          synopsis: text2,
+          content: "THE MILLENNIUM FULCRUM EDITION 3.0",
           cover_image: "/11.jpg",
         };
       } else if (bookId === 3) {
@@ -34,9 +34,8 @@ const Detail: React.FC = () => {
           id: 3,
           title: "Through the Looking Glass",
           author: "Lewis Carroll",
-          synopsis: "Alice again enters a fantastical world...",
-          content:
-            "THROUGH THE LOOKING-GLASS\n\nOne thing was certain, that the white kitten had had nothing to do with it:—it was the black kitten's fault entirely. For the white kitten had been having its face washed by the old cat for the last quarter of an hour (and bearing it pretty well, considering); so you see that it COULDN'T have had any hand in the mischief.\n\nThe way Dinah washed her children's faces was this: first she held the poor thing down by its ear with one paw, and then with the other she rubbed its face all over, the wrong way, beginning at the nose: and just now, as I said, she was hard at work on the white kitten, which was lying quite still and trying to purr—no doubt feeling that it was all meant for its good.",
+          synopsis: text3,
+          content: "DRAMATIS PERSONÆ",
           cover_image: "/12.jpg",
         };
       } else {
@@ -44,9 +43,8 @@ const Detail: React.FC = () => {
           id: 1,
           title: "The Declaration of Independence",
           author: "Thomas Jefferson",
-          synopsis: "The United States Declaration of Independence...",
-          content:
-            "THE DECLARATION OF INDEPENDENCE OF THE UNITED STATES OF AMERICA\n\nWhen in the Course of human events, it becomes necessary for one people to dissolve the political bands which have connected them with another, and to assume among the powers of the earth, the separate and equal station to which the Laws of Nature and of Nature's God entitle them, a decent respect to the opinions of mankind requires that they should declare the causes which impel them to the separation.\n\nWe hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights, that among these are Life, Liberty and the pursuit of Happiness.—That to secure these rights, Governments are instituted among Men, deriving their just powers from the consent of the governed...",
+          synopsis: text1,
+          content: "The United States Declaration of Independence",
           cover_image: "/1.jpg",
         };
       }
@@ -121,6 +119,9 @@ const Detail: React.FC = () => {
               <div className="flex-1 p-8 overflow-y-auto max-h-[800px] custom-scrollbar">
                 <div className="prose prose-lg max-w-none text-gray-800 font-serif leading-8 whitespace-pre-line">
                   {book.content}
+                  <br />
+                  <br />
+                  {book.synopsis}
                 </div>
               </div>
             </div>
