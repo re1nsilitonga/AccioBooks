@@ -31,15 +31,13 @@ def load_pca_result(preproc_dir="data/preproc"):
 # ============================================================
 def greyScaleQuery(path):
     img = Image.open(path).convert("RGB")
-    arr = np.asarray(img).astype(np.float32)
+    ArrayPixel = np.asarray(img).astype(np.float32)
 
-    gray = (
-        0.2126 * arr[..., 0] +
-        0.7152 * arr[..., 1] +
-        0.0722 * arr[..., 2]
-    )
+    # konversi ke grayscale menggunakan rumus luminance
+    gray = 0.2126 * ArrayPixel[..., 0] + 0.7152 * ArrayPixel[..., 1] + 0.0722 * ArrayPixel[..., 2]
 
-    return gray.flatten()
+    VektorGambar = gray.flatten()
+    return VektorGambar
 
 
 # ============================================================

@@ -45,11 +45,13 @@ def simpanPreprocessing(ArrayID, MeanVektor, Uk, Koefisien, ArrayEigenvalue, fol
 
 # ============================================================
 #  PIPELINE PREPROCESSING PCA GAMBAR
-# ============================================================
+# ===========================================================
+
+BASE_DIR = Path(__file__).resolve().parents[3]
 def Preprocessing(
-    fileJSON="data/books.json",
-    folderCovers="data/covers",
-    folderSimpan="data/preproc",
+    fileJSON = BASE_DIR / "data" / "books.json",
+    folderCovers = BASE_DIR / "data" / "covers",
+    folderSimpan = BASE_DIR / "data" / "preproc",
     jumlahKomponen=50
 ):
     print("========================================")

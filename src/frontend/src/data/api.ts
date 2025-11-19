@@ -123,18 +123,22 @@ export const searchBooks = async (query: string, mode: SearchMode) => {
   );
 };
 
+const BASE_URL = "http://localhost:8000";
+
 export const searchByImage = async (file: File) => {
   const formData = new FormData();
-  formData.append("image", file);
-  console.log("Uploading image for search...", file.name);
-  // KODE INI BUAT SIMULASI FRONTEND AJA
-  const imageResults = baseBooks.map((book, index) => ({
-    ...book,
-    similarity: 0.95 - index * 0.1,
-  }));
+  formData.append("file", file); // PERHATIKAN: field name HARUS 'file', bukan 'image'
 
-  // return axios.post(`${API_URL}/search/image`, formData); INI BUAT BACKEND
-  return new Promise<Book[]>((resolve) =>
-    setTimeout(() => resolve(imageResults), 1500)
-  );
+  const res = await fetch(`${BASE_URL}/api/search-image`, {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!res.ok) {
+    throw new Error(`API error: ${res.status}`);
+  }
+
+  const data = await res.json();
+  return (data.matches ?? []) as Book[];
 };
+

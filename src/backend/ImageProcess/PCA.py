@@ -67,9 +67,7 @@ def ambilTopKEigen(Matriks, k):
 # ============================================================
 #  PROSES PCA UNTUK EIGENCOVER
 # ============================================================
-def pcaCovers(MatriksGambar, k, folderSimpan="data/debug"):
-    folderSimpan = Path(folderSimpan)
-    folderSimpan.mkdir(parents=True, exist_ok=True)
+def pcaCovers(MatriksGambar, k):
 
     d, N = MatriksGambar.shape
 

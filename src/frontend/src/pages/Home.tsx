@@ -64,8 +64,9 @@ const Home: React.FC = () => {
     setIsSearchActive(true);
     try {
       let results: Book[] = [];
-      if (mode === "image" && query instanceof File)
-        results = await searchByImage(query);
+      if (mode === "image") {
+        results = await searchByImage(query as File);
+      }
       else if (
         (mode === "title" || mode === "topic") &&
         typeof query === "string"

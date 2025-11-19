@@ -3,8 +3,8 @@ from pathlib import Path
 from PIL import Image
 import numpy as np
 
-
-def loadGambar(fileJSON="data/books.json", fileCovers="data/covers"):
+BASE_DIR = Path(__file__).resolve().parents[3]  
+def loadGambar(fileJSON=BASE_DIR / "data" / "books.json", fileCovers=BASE_DIR / "data" / "covers"):
     fileJSON = Path(fileJSON)
     fileCovers = Path(fileCovers)
 
