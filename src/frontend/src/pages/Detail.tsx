@@ -14,7 +14,7 @@ const Detail: React.FC = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
 
-    // SIMULASI FRONTEND AJA
+    // SIMULASI FRONTEND
     setTimeout(() => {
       const bookId = Number(id);
       let selectedBook: Book;
@@ -79,7 +79,7 @@ const Detail: React.FC = () => {
   return (
     <Layout>
       <div className="bg-brand-cream min-h-screen pb-20">
-        <div className="bg-white shadow-sm sticky top-16 z-30">
+        <div className="bg-white shadow-sm sticky top-0 z-15">
           <div className="max-w-7xl mx-auto px-4 py-4">
             <button
               onClick={() => navigate(-1)}
@@ -89,6 +89,7 @@ const Detail: React.FC = () => {
                 className="mr-2 group-hover:-translate-x-1 transition-transform"
                 size={20}
               />
+              Back to home page
             </button>
           </div>
         </div>
@@ -110,7 +111,6 @@ const Detail: React.FC = () => {
             </div>
 
             <div className="lg:w-2/3 flex flex-col bg-gray-50/30">
-              {/* Header Content */}
               <div className="p-6 border-b border-gray-200 bg-white">
                 <div className="flex items-center gap-2 text-brand-red mb-1">
                   <BookOpen size={24} />
