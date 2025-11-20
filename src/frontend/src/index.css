@@ -1,21 +1,40 @@
 @import "tailwindcss";
 
+/* Konfigurasi agar toggle manual .dark berfungsi di Tailwind v4 */
+@variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --color-brand-red: #8b0000;
-  --color-brand-gold: #d4af37;
-  --color-brand-cream: #fdfbf7;
-  --color-brand-dark: #1a1a1a;
+  /* --- LIGHT MODE (Default) --- */
+  --color-brand-red: #8b0000; /* Merah Marun */
+  --color-brand-gold: #d4af37; /* Emas */
+  --color-brand-cream: #fdfbf7; /* Cream Terang */
+  --color-brand-dark: #1a1a1a; /* Hitam Teks */
+  --color-brand-surface: #ffffff; /* Putih Kartu */
 
   --font-serif: "Merriweather", serif;
   --font-sans: "Inter", sans-serif;
 }
 
+/* --- DARK MODE PALETTE (Slytherin Theme) --- */
+.dark {
+  /* Mapping warna sesuai permintaan: */
+  --color-brand-red: #1e6f50; /* Hijau Zamrud (Menggantikan Merah) */
+  --color-brand-gold: #b1b3b3; /* Silver/Abu (Menggantikan Emas) */
+
+  --color-brand-cream: #142424; /* Hitam Teal (Background Utama) */
+  --color-brand-surface: #185532; /* Hijau Tua (Background Kartu/Navbar) */
+  --color-brand-dark: #e3e5e5; /* Putih Abu (Teks Utama) */
+}
+
+/* Global Styles */
 body {
   background-color: var(--color-brand-cream);
   color: var(--color-brand-dark);
   font-family: var(--font-sans);
+  transition: background-color 0.3s, color 0.3s;
 }
 
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }

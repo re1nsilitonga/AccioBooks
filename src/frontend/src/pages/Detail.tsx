@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, BookOpen } from "lucide-react";
+import { ArrowLeft, BookOpen, Sun, Moon } from "lucide-react";
 import type { Book } from "../types";
 import { fetchBook } from "../data/api";
 import BookCard from "../components/BookCard";
 import Layout from "../components/Layout";
+import useDarkMode from "../hooks/useDarkMode";
 
 const Detail: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [book, setBook] = useState<Book | null>(null);
   const [recommendations, setRecommendations] = useState<Book[]>([]);
+  const { isDark, toggleTheme } = useDarkMode();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -38,9 +40,10 @@ const Detail: React.FC = () => {
 
   return (
     <Layout>
-      <div className="bg-brand-cream min-h-screen pb-20">
-        <div className="bg-white shadow-sm sticky top-0 z-15">
-          <div className="max-w-7xl mx-auto px-4 py-4">
+      <div className="bg-brand-cream min-h-screen pb-20 transition-colors duration-300">
+        {/* Header: Hapus border-b */}
+        <div className="bg-brand-surface shadow-sm sticky top-0 z-15 transition-colors duration-300">
+          <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
             <button
               onClick={() => navigate(-1)}
               className="flex items-center text-brand-red font-bold hover:text-brand-gold transition-colors cursor-pointer group"
@@ -51,12 +54,21 @@ const Detail: React.FC = () => {
               />
               Back to home page
             </button>
+
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-full bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-brand-gold hover:bg-gray-200 dark:hover:bg-white/20 transition-all"
+            >
+              {isDark ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
           </div>
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col lg:flex-row min-h-[600px]">
-            <div className="lg:w-1/3 bg-white p-8 md:p-10 flex flex-col items-center border-r border-gray-100">
+          {/* Card Utama: Hapus border */}
+          <div className="bg-brand-surface rounded-3xl shadow-xl overflow-hidden flex flex-col lg:flex-row min-h-[600px] transition-colors duration-300">
+            {/* Left Column: Hapus border-r */}
+            <div className="lg:w-1/3 bg-brand-surface p-8 md:p-10 flex flex-col items-center">
               <div className="w-48 md:w-60 aspect-[2/3] rounded-lg shadow-2xl overflow-hidden mb-8 transform hover:scale-105 transition-transform duration-500">
                 <img
                   src={book.cover_image}
@@ -67,11 +79,15 @@ const Detail: React.FC = () => {
               <h1 className="text-2xl md:text-3xl font-bold text-brand-red font-serif text-center leading-tight mb-2">
                 {book.title}
               </h1>
-              <p className="text-lg text-gray-500 font-medium">{book.author}</p>
+              <p className="text-lg text-gray-500 dark:text-brand-dark/60 font-medium">
+                {book.author}
+              </p>
             </div>
 
-            <div className="lg:w-2/3 flex flex-col bg-gray-50/30">
-              <div className="p-6 border-b border-gray-200 bg-white">
+            {/* Right Column */}
+            <div className="lg:w-2/3 flex flex-col bg-brand-cream/30">
+              {/* Content Header: Hapus border-b */}
+              <div className="p-6 bg-brand-surface">
                 <div className="flex items-center gap-2 text-brand-red mb-1">
                   <BookOpen size={24} />
                   <h2 className="text-2xl font-bold font-serif">Content</h2>
@@ -79,7 +95,7 @@ const Detail: React.FC = () => {
               </div>
 
               <div className="flex-1 p-8 overflow-y-auto max-h-[800px] custom-scrollbar">
-                <div className="prose prose-lg max-w-none text-gray-800 font-serif leading-8 whitespace-pre-line">
+                <div className="prose prose-lg max-w-none text-gray-800 dark:text-brand-dark font-serif leading-8 whitespace-pre-line">
                   {book.content}
                   <br />
                   <br />
@@ -89,7 +105,8 @@ const Detail: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-16 border-t border-gray-200 pt-10">
+          {/* Section Rekomendasi: Hapus border-t */}
+          <div className="mt-16 pt-10">
             <h2 className="text-3xl font-bold text-center text-brand-red mb-10 font-serif">
               Recommended Books
             </h2>

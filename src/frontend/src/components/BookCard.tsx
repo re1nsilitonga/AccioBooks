@@ -10,8 +10,8 @@ const BookCard: React.FC<BookCardProps> = ({ book }) => {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-white rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full border border-gray-100 group">
-      <div className="relative h-72 overflow-hidden bg-gray-200">
+    <div className="bg-brand-surface rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full border border-transparent dark:border-white/5 group">
+      <div className="relative h-72 overflow-hidden bg-gray-200 dark:bg-black/20">
         <img
           src={book.cover_image}
           alt={book.title}
@@ -28,14 +28,18 @@ const BookCard: React.FC<BookCardProps> = ({ book }) => {
         <h3 className="text-lg font-bold text-brand-red font-serif leading-tight mb-1 line-clamp-2">
           {book.title}
         </h3>
-        <p className="text-sm text-gray-500 mb-3 font-medium">{book.author}</p>
-        <p className="text-sm text-gray-600 line-clamp-3 mb-4 flex-1">
+
+        <p className="text-sm text-brand-dark/60 mb-3 font-medium">
+          {book.author}
+        </p>
+
+        <p className="text-sm text-brand-dark/80 line-clamp-3 mb-4 flex-1">
           {book.synopsis}
         </p>
 
         <button
           onClick={() => navigate(`/book/${book.id}`)}
-          className="w-full bg-brand-gold/90 hover:bg-brand-gold text-white font-semibold py-2.5 px-4 rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full bg-brand-red hover:bg-opacity-90 text-white font-semibold py-2.5 px-4 rounded-lg transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
         >
           See the details
         </button>
