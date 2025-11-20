@@ -71,8 +71,7 @@ const Home: React.FC = () => {
       let results: Book[] = [];
       if (mode === "image") {
         results = await searchByImage(query as File);
-      }
-      else if (
+      } else if (
         (mode === "title" || mode === "topic") &&
         typeof query === "string"
       )
@@ -142,7 +141,7 @@ const Home: React.FC = () => {
       };
     } else if (position === 1) {
       return {
-        zIndex: 10,
+        zIndex: 0,
         x: 140,
         scale: 0.8,
         opacity: 0.8,
