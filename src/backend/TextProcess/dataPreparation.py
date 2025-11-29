@@ -1,0 +1,75 @@
+import json
+from pathlib import Path
+import nltk
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+from nltk.stem import SnowballStemmer
+import re
+
+stemmer = SnowballStemmer("english")
+nltk.download('punkt')
+nltk.download('punkt_tab')
+nltk.download('stopwords')
+BASE_DIR = Path(__file__).resolve().parents[3]  
+stop_words = set(stopwords.words('english'))
+
+def loadIsiBuku(fileJSON=BASE_DIR / "data" / "books.json", fileTxt=BASE_DIR / "data" / "txt"):
+    fileJSON = Path(fileJSON)
+    fileTxt = Path(fileTxt)
+
+    if not fileJSON.exists():
+        raise FileNotFoundError(f"File JSON Tidak Ditemukan: {fileJSON}")
+
+    if not fileTxt.exists():
+        raise FileNotFoundError(f"File txt (isi buku) Tidak Ditemukan: {fileTxt}")
+
+    with fileJSON.open("r", encoding="utf-8") as f:
+        mapper = json.load(f)
+
+    ArrayText = []
+    for book_id, meta in mapper.items():
+        nameTxt = Path(meta.get("txt", "")).name
+        pathTxt = fileTxt / nameTxt
+
+        if pathTxt.exists():
+            ArrayText.append({"id": book_id, "path": str(pathTxt)})
+        else:
+            print(f"Tidak Menemukan file isi buku untuk id {book_id} di {pathTxt}")
+
+    print(f"Berhasil Load {len(ArrayText)} Teks Buku dari {fileTxt}")
+    return ArrayText
+
+def read_documents(ArrayText):
+    docs = []
+    ids = []
+
+    for item in ArrayText:
+        with open(item["path"], "r", encoding="utf-8") as f:
+            docs.append(f.read())
+            ids.append(item["id"])
+
+    return ids, docs
+
+def normalize(tokens):
+    clean = []
+    for w in tokens:
+        w = w.lower()
+        w = re.sub(r'[^a-zA-Z]+', '', w)
+        if w:
+            clean.append(w)
+    return clean
+
+def remove_stopwords(tokens):
+    return [w for w in tokens if w not in stop_words]
+
+def stem_tokens(tokens):
+    return [stemmer.stem(w) for w in tokens]
+
+def preprocess_text(text):
+    tokens = word_tokenize(text)
+    tokens = normalize(tokens)
+    tokens = remove_stopwords(tokens)
+    tokens = stem_tokens(tokens)
+    return tokens
+
+

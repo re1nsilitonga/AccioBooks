@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import json
 from src.backend.ImageProcess.image_search import search_image as search_image_func
+from src.backend.TextProcess.text_search import search_query as search_text_func
 
 # ======== SETUP FASTAPI ========
 app = FastAPI()
@@ -23,6 +24,9 @@ BACKEND_DIR = Path(__file__).resolve().parent
 IMAGE_PROCESS_DIR = BACKEND_DIR / "ImageProcess"
 MAKEDATA_SCRIPT = IMAGE_PROCESS_DIR / "main.py"
 SEARCH_SCRIPT = IMAGE_PROCESS_DIR / "image_search.py"
+TEXT_PROCESS_DIR = BACKEND_DIR / "TextProcess"
+TEXT_MAKEDATA_SCRIPT = TEXT_PROCESS_DIR / "main.py"
+TEXT_SEARCH_SCRIPT = TEXT_PROCESS_DIR / "text_search.py"
 ROOT_DIR = BACKEND_DIR.parents[1]
 DATA_DIR = ROOT_DIR / "data"
 app.mount("/static", StaticFiles(directory=DATA_DIR), name="static")
@@ -33,6 +37,7 @@ PYTHON = sys.executable  # Python interpreter yang lagi jalan
 # ======== 1. Run preprocessor saat server start ========
 @app.on_event("startup")
 def generate_preproc():
+    # ini buat pca
     preproc_dir = DATA_DIR / "preproc"
     required = [
         preproc_dir / "image_mean.npy",
@@ -41,10 +46,25 @@ def generate_preproc():
         preproc_dir / "eigenvalues.npy",
         preproc_dir / "image_ids.json",
     ]
-    if all(p.exists() for p in required):
-        return
-    subprocess.run([PYTHON, str(MAKEDATA_SCRIPT)], check=True)
-
+    # if all(p.exists() for p in required):
+    #     return
+    if not all(p.exists() for p in required) :
+        subprocess.run([PYTHON, str(MAKEDATA_SCRIPT)], check=True)
+    
+    # ini buat lsa
+    preproc_text_dir = DATA_DIR / "preproc"
+    required_text = [
+        preproc_text_dir / "listKata.npy",
+        preproc_text_dir / "matIDF_database.npy", 
+        preproc_text_dir / "U_database.npy",
+        preproc_text_dir / "sigma_database.npy",
+        preproc_text_dir / "D_database.npy",
+        preproc_text_dir / "txt_ids.json",
+    ]
+    if all(p.exists() for p in required_text):
+        return # Jika semua file teks sudah ada, keluar
+        
+    subprocess.run([PYTHON, str(TEXT_MAKEDATA_SCRIPT)], check=True) # TEXT_MAKEDATA_SCRIPT = TextProcess/main.py
 
 # ======== 2. Endpoint test ========
 @app.get("/")
@@ -144,6 +164,49 @@ async def search_image(file: UploadFile = File(...)):
             "author": meta.get("author", ""),
             "synopsis": meta.get("synopsis", ""),
             "content": meta.get("content", ""),
+            "cover_image": f"http://localhost:8000/static/covers/{cover_name}" if cover_name else "",
+            "similarity": m.get("similarity", 0.0)
+        })
+
+    return {"matches": resp}
+
+# ======== 4. SEARCH TEXT ENDPOINT ========
+@app.get("/api/search-text")
+def search_text(query: str):
+    if not query:
+        return {"matches": []}
+    
+    # Panggil fungsi pencarian dari text_search.py
+    try:
+        top_matches = search_text_func(
+            query=query, 
+            preproc_dir=str(DATA_DIR / "preproc"), 
+            k=5
+        ) 
+        
+        matches = top_matches
+    except Exception as e:
+        print(f"Error during text search: {e}")
+        matches = []
+
+    # Ambil metadata buku untuk ditampilkan di frontend
+    books_file = DATA_DIR / "books.json"
+    books_meta = {}
+    if books_file.exists():
+        with open(books_file, "r", encoding="utf-8") as f:
+            books_meta = json.load(f)
+
+    resp = []
+    for m in matches:
+        bid = str(m["id"])
+        meta = books_meta.get(bid, {})
+        cover = meta.get("cover", "")
+        cover_name = Path(cover).name if cover else ""
+        resp.append({
+            "id": int(bid) if bid.isdigit() else bid,
+            "title": meta.get("title", ""),
+            "author": meta.get("author", ""),
+            "synopsis": meta.get("synopsis", ""),
             "cover_image": f"http://localhost:8000/static/covers/{cover_name}" if cover_name else "",
             "similarity": m.get("similarity", 0.0)
         })

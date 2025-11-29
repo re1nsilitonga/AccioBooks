@@ -30,7 +30,7 @@ def powerIteration(A: np.ndarray, num_iterations: int, toleransi: float=1e-9) ->
 
         # 5. Cek Konvergensi
         if prev_lam is not None and abs(NilaiEigen - prev_lam) < toleransi:
-             return NilaiEigen, b_k
+            return NilaiEigen, b_k
 
         prev_lam = NilaiEigen
         
