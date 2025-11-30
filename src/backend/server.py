@@ -7,6 +7,7 @@ import sys
 import json
 from src.backend.ImageProcess.image_search import search_image as search_image_func
 from src.backend.TextProcess.text_search import search_query as search_text_func
+import shutil
 
 # ======== SETUP FASTAPI ========
 app = FastAPI()
@@ -37,7 +38,7 @@ PYTHON = sys.executable  # Python interpreter yang lagi jalan
 # ======== 1. Run preprocessor saat server start ========
 @app.on_event("startup")
 def generate_preproc():
-    # ini buat pca
+    # ini buat pca (pakai Go preprocessing!)
     preproc_dir = DATA_DIR / "preproc"
     required = [
         preproc_dir / "image_mean.npy",
@@ -46,25 +47,52 @@ def generate_preproc():
         preproc_dir / "eigenvalues.npy",
         preproc_dir / "image_ids.json",
     ]
-    # if all(p.exists() for p in required):
-    #     return
-    if not all(p.exists() for p in required) :
-        subprocess.run([PYTHON, str(MAKEDATA_SCRIPT)], check=True)
+    if not all(p.exists() for p in required):
+        # Jalankan Go preprocessing jika tersedia
+        go_exe = IMAGE_PROCESS_DIR / "preprocessing.exe"
+        if go_exe.exists():
+            try:
+                subprocess.run([str(go_exe)], cwd=IMAGE_PROCESS_DIR, check=True)
+            except subprocess.CalledProcessError as e:
+                print(f"Error running existing preprocessing.exe: {e}")
+                return
+        else:
+            # Cari compiler `go` di PATH
+            go_bin = shutil.which("go")
+            # Jika tidak ditemukan, cek lokasi default instalasi di Windows
+            if not go_bin:
+                default_go = Path("C:/Program Files/Go/bin/go.exe")
+                if default_go.exists():
+                    go_bin = str(default_go)
+
+            if not go_bin:
+                # Tidak ada go dan tidak ada exe -> beritahu dan lanjut (tanpa preprocessing)
+                print("Warning: 'go' compiler not found and 'preprocessing.exe' missing. Skipping image preprocessing.")
+                print("Please install Go or build the preprocessing binary manually in src/backend/ImageProcess")
+                return
+
+            # Build and run using discovered go
+            try:
+                subprocess.run([go_bin, "build", "-o", "preprocessing.exe"], cwd=IMAGE_PROCESS_DIR, check=True)
+                subprocess.run([str(go_exe)], cwd=IMAGE_PROCESS_DIR, check=True)
+            except subprocess.CalledProcessError as e:
+                print(f"Go build or run failed: {e}")
+                return
     
-    # ini buat lsa
-    preproc_text_dir = DATA_DIR / "preproc"
-    required_text = [
-        preproc_text_dir / "listKata.npy",
-        preproc_text_dir / "matIDF_database.npy", 
-        preproc_text_dir / "U_database.npy",
-        preproc_text_dir / "sigma_database.npy",
-        preproc_text_dir / "D_database.npy",
-        preproc_text_dir / "txt_ids.json",
-    ]
-    if all(p.exists() for p in required_text):
-        return # Jika semua file teks sudah ada, keluar
+    # # ini buat lsa (disabled untuk sekarang)
+    # preproc_text_dir = DATA_DIR / "preproc"
+    # required_text = [
+    #     preproc_text_dir / "listKata.npy",
+    #     preproc_text_dir / "matIDF_database.npy", 
+    #     preproc_text_dir / "U_database.npy",
+    #     preproc_text_dir / "sigma_database.npy",
+    #     preproc_text_dir / "D_database.npy",
+    #     preproc_text_dir / "txt_ids.json",
+    # ]
+    # if all(p.exists() for p in required_text):
+    #     return # Jika semua file teks sudah ada, keluar
         
-    subprocess.run([PYTHON, str(TEXT_MAKEDATA_SCRIPT)], check=True) # TEXT_MAKEDATA_SCRIPT = TextProcess/main.py
+    # subprocess.run([PYTHON, str(TEXT_MAKEDATA_SCRIPT)], check=True) # TEXT_MAKEDATA_SCRIPT = TextProcess/main.py
 
 # ======== 2. Endpoint test ========
 @app.get("/")
@@ -170,45 +198,45 @@ async def search_image(file: UploadFile = File(...)):
 
     return {"matches": resp}
 
-# ======== 4. SEARCH TEXT ENDPOINT ========
-@app.get("/api/search-text")
-def search_text(query: str):
-    if not query:
-        return {"matches": []}
+# ======== 4. SEARCH TEXT ENDPOINT (disabled) ========
+# @app.get("/api/search-text")
+# def search_text(query: str):
+#     if not query:
+#         return {"matches": []}
     
-    # Panggil fungsi pencarian dari text_search.py
-    try:
-        top_matches = search_text_func(
-            query=query, 
-            preproc_dir=str(DATA_DIR / "preproc"), 
-            k=5
-        ) 
+#     # Panggil fungsi pencarian dari text_search.py
+#     try:
+#         top_matches = search_text_func(
+#             query=query, 
+#             preproc_dir=str(DATA_DIR / "preproc"), 
+#             k=5
+#         ) 
         
-        matches = top_matches
-    except Exception as e:
-        print(f"Error during text search: {e}")
-        matches = []
+#         matches = top_matches
+#     except Exception as e:
+#         print(f"Error during text search: {e}")
+#         matches = []
 
-    # Ambil metadata buku untuk ditampilkan di frontend
-    books_file = DATA_DIR / "books.json"
-    books_meta = {}
-    if books_file.exists():
-        with open(books_file, "r", encoding="utf-8") as f:
-            books_meta = json.load(f)
+#     # Ambil metadata buku untuk ditampilkan di frontend
+#     books_file = DATA_DIR / "books.json"
+#     books_meta = {}
+#     if books_file.exists():
+#         with open(books_file, "r", encoding="utf-8") as f:
+#             books_meta = json.load(f)
 
-    resp = []
-    for m in matches:
-        bid = str(m["id"])
-        meta = books_meta.get(bid, {})
-        cover = meta.get("cover", "")
-        cover_name = Path(cover).name if cover else ""
-        resp.append({
-            "id": int(bid) if bid.isdigit() else bid,
-            "title": meta.get("title", ""),
-            "author": meta.get("author", ""),
-            "synopsis": meta.get("synopsis", ""),
-            "cover_image": f"http://localhost:8000/static/covers/{cover_name}" if cover_name else "",
-            "similarity": m.get("similarity", 0.0)
-        })
+#     resp = []
+#     for m in matches:
+#         bid = str(m["id"])
+#         meta = books_meta.get(bid, {})
+#         cover = meta.get("cover", "")
+#         cover_name = Path(cover).name if cover else ""
+#         resp.append({
+#             "id": int(bid) if bid.isdigit() else bid,
+#             "title": meta.get("title", ""),
+#             "author": meta.get("author", ""),
+#             "synopsis": meta.get("synopsis", ""),
+#             "cover_image": f"http://localhost:8000/static/covers/{cover_name}" if cover_name else "",
+#             "similarity": m.get("similarity", 0.0)
+#         })
 
-    return {"matches": resp}
+#     return {"matches": resp}

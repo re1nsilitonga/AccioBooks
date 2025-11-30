@@ -4,20 +4,37 @@ from PIL import Image
 
 
 # ============================================================
-#  LOAD PCA RESULTS
+#  LOAD PCA RESULTS (compatible with Go output format)
 # ============================================================
 def load_pca_result(preproc_dir="data/preproc"):
     preproc_dir = Path(preproc_dir)
+    import struct
 
-    mean = np.load(preproc_dir / "image_mean.npy")
-    Uk = np.load(preproc_dir / "Uk.npy")
-    coeffs = np.load(preproc_dir / "image_coeffs.npy")
+    # Load mean (pure binary float32)
+    with open(preproc_dir / "image_mean.npy", "rb") as f:
+        mean_data = f.read()
+        mean = np.frombuffer(mean_data, dtype=np.float32)
 
+    # Load Uk (has header: "d k\n" then binary)
+    with open(preproc_dir / "Uk.npy", "rb") as f:
+        header = f.readline().decode('utf-8').strip()
+        d, k = map(int, header.split())
+        uk_data = f.read()
+        Uk = np.frombuffer(uk_data, dtype=np.float32).reshape(d, k)
+
+    # Load coeffs (has header: "N k\n" then binary)
+    with open(preproc_dir / "image_coeffs.npy", "rb") as f:
+        header = f.readline().decode('utf-8').strip()
+        N, kk = map(int, header.split())
+        coeffs_data = f.read()
+        coeffs = np.frombuffer(coeffs_data, dtype=np.float32).reshape(N, kk)
+
+    # Load IDs
     with open(preproc_dir / "image_ids.json", "r") as f:
         import json
         ids = json.load(f)
 
-    print("[DEBUG] Loaded PCA result")
+    print("[DEBUG] Loaded PCA result (Go format)")
     print(f"  mean shape = {mean.shape}")
     print(f"  Uk shape = {Uk.shape}")
     print(f"  coeffs shape = {coeffs.shape}")
