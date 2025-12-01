@@ -254,11 +254,36 @@ async def search_image(file: UploadFile = File(...)):
 
     return {"matches": resp}
 
-# ======== 4. SEARCH TEXT ENDPOINT (disabled) ========
-# Text search endpoints are intentionally disabled in this branch.
-# To re-enable, restore the implementation from your previous commit
-# and ensure the functions in `src.backend.TextProcess` are imported
-# and called correctly. Leaving this disabled avoids startup errors.
+# ======== 4. SEARCH TEXT ENDPOINT ========
+@app.get("/api/search-text")
+def search_by_title(query: str, k: int = 5):
+    try:
+        top_matches = search_title_func(query=query, preproc_dir=str(DATA_DIR / "preproc"), k=k)
+    except Exception as e:
+        print(f"Error during title search: {e}")
+        top_matches = []
+    
+    books_file = DATA_DIR / "books.json"
+    books_meta = {}
+    if books_file.exists():
+        with open(books_file, "r", encoding="utf-8") as f:
+            books_meta = json.load(f)
+    
+    resp = []
+    for m in top_matches:
+        bid = str(m["id"])
+        meta = books_meta.get(bid, {})
+        cover = meta.get("cover", "")
+        resp.append({
+            "id": int(bid) if bid.isdigit() else bid,
+            "title": meta.get("title", ""),
+            "author": meta.get("author", ""),
+            "synopsis": meta.get("synopsis", ""),
+            "cover_image": f"http://localhost:8000/static/{cover}" if cover else "",
+            "similarity": m.get("similarity", 0.0)
+        })
+    
+    return {"matches": resp}
 
 # ======== 5. SEARCH RECOMMENDATION ENDPOINT ========
 @app.get("/api/recommend/{book_id}")
