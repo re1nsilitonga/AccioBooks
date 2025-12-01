@@ -38,6 +38,23 @@ def Preprocessing(
     folderBuku = BASE_DIR / "data" / "txt",
     folderSimpan = BASE_DIR / "data" / "preproc"
 ):
+    # OPTIMIZATION 3: Skip jika file sudah ada (kayak Go preprocessing check)
+    folderSimpan = Path(folderSimpan)
+    required_files = [
+        folderSimpan / "listKata.npy",
+        folderSimpan / "matIDF_database.npy",
+        folderSimpan / "U_database.npy",
+        folderSimpan / "sigma_database.npy",
+        folderSimpan / "D_database.npy",
+        folderSimpan / "txt_metadata.json"
+    ]
+    
+    if all(f.exists() for f in required_files):
+        print("========================================")
+        print("  Text preprocessing files exist, skip!")
+        print("========================================")
+        return
+    
     print("========================================")
     print("====== MEMULAI PREPROCESSING TEXT ======")
     print("========================================")
@@ -64,12 +81,18 @@ def Preprocessing(
 
     # 4) Melakukan perhitungan untuk LSA
     print("\n[STEP 4] Melakukan perhitungan untuk LSA...")
+    print("   Menghitung TF-IDF...")
     matTF = LSA.buatMatriksTF(termDokum)
     matIDF = LSA.buatMatriksIDF(termDokum)
     matTF_IDF = matIDF @ matTF
 
+    print("   Menghitung A^T @ A (sparse operation)...")
     ATA = matTF_IDF.transpose() @ matTF_IDF
+    
+    print("   Converting to dense untuk eigendecomposition...")
     ATA_dense = ATA.toarray()
+    
+    print("   Menghitung top-5 eigenvalues & eigenvectors...")
     arrayEigen, arrayVektorEigen = LSA.k_eigenTerbesar(ATA_dense, 5)
 
     # n = len(matTF_IDF[0])
@@ -94,11 +117,14 @@ def Preprocessing(
 
     U = np.zeros((k, m))
 
-    for i in range(k) :
-        if sigma[i][i] != 0 :
+    print("   Menghitung matriks U...")
+    for i in range(k):
+        if sigma[i][i] != 0:
             tempMat = (1/sigma[i][i]) * (matTF_IDF @ arrayVektorEigen[i])
             U[i] = tempMat
+        print(f"     U[{i+1}/{k}] calculated")
 
+    print("   Menghitung matriks D...")
     D = V_transpose @ sigma
 
     # 5) Simpan semua hasil

@@ -82,7 +82,8 @@ def generate_preproc():
                 print(f"Go build or run failed: {e}")
                 return
     
-    # # ini buat lsa (disabled untuk sekarang)
+    # Text preprocessing with Go binary
+    print("Checking text preprocessing...")
     preproc_text_dir = DATA_DIR / "preproc"
     required_text = [
         preproc_text_dir / "listKata.npy",
@@ -90,17 +91,64 @@ def generate_preproc():
         preproc_text_dir / "U_database.npy",
         preproc_text_dir / "sigma_database.npy",
         preproc_text_dir / "D_database.npy",
-        preproc_text_dir / "txt_ids.json",
+        preproc_text_dir / "txt_metadata.json",
     ]
     if all(p.exists() for p in required_text):
-        return # Jika semua file teks sudah ada, keluar
-
-    # Run text preprocessing as a module so relative imports inside TextProcess work
+        print("Text preprocessing files already exist, skipping")
+        return
+    
+    print("Generating text preprocessing...")
+    TEXT_PROC_DIR = BACKEND_DIR / "TextProcess"
+    text_exe = TEXT_PROC_DIR / "text_preprocessing.exe"
+    
+    # Check if Go binary exists, if not try to build it
+    if not text_exe.exists():
+        print("Building Go text preprocessing binary...")
+        go_cmd = shutil.which("go")
+        if go_cmd is None:
+            go_cmd = "C:/Program Files/Go/bin/go.exe"
+        
+        try:
+            build_result = subprocess.run(
+                [go_cmd, "build", "-o", "text_preprocessing.exe"],
+                cwd=TEXT_PROC_DIR,
+                check=True,
+                capture_output=True,
+                text=True
+            )
+            print("Go binary built successfully")
+        except (subprocess.CalledProcessError, FileNotFoundError) as e:
+            print(f"[WARNING] Failed to build Go binary: {e}")
+            print("Falling back to Python implementation...")
+            text_exe = None
+    
+    # Run Go binary if available, otherwise use Python
     try:
-        subprocess.run([PYTHON, "-m", TEXT_MAKEDATA_NAME], cwd=ROOT_DIR, check=True)
+        if text_exe and text_exe.exists():
+            print("Running Go text preprocessing (fast)...")
+            result = subprocess.run(
+                [str(text_exe)],
+                cwd=ROOT_DIR,
+                check=True,
+                capture_output=True,
+                text=True
+            )
+            print(result.stdout)
+        else:
+            print("Running Python text preprocessing (slower)...")
+            result = subprocess.run(
+                [PYTHON, "-m", TEXT_MAKEDATA_NAME],
+                cwd=ROOT_DIR,
+                check=True,
+                capture_output=True,
+                text=True
+            )
+            print(result.stdout)
     except subprocess.CalledProcessError as e:
-        print(f"Text preprocessing failed: {e}")
-        raise
+        print(f"[WARNING] Text preprocessing failed: {e}")
+        print(f"stdout: {e.stdout}")
+        print(f"stderr: {e.stderr}")
+        print("Continuing without text preprocessing...")
 
 # ======== 2. Endpoint test ========
 @app.get("/")

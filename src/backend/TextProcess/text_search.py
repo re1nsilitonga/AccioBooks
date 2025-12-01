@@ -13,28 +13,47 @@ from . import dataPreparation as dp
 # import dataPreparation as dp
 
 BASE_DIR = Path(__file__).resolve().parents[3]
-# def load_lsa_result(preproc_dir=BASE_DIR/"data/preproc"):
+
 def load_lsa_result(preproc_dir):
     preproc_dir = Path(preproc_dir)
 
-    listKata = np.load(preproc_dir / "listKata.npy")
-    idf_vector = np.load(preproc_dir / "matIDF_database.npy")
-    U_database = np.load(preproc_dir / "U_database.npy")
-    sigma_database = np.load(preproc_dir / "sigma_database.npy")
-    D_database = np.load(preproc_dir / "D_database.npy")
+    # Load listKata (text file from Go, one term per line)
+    with open(preproc_dir / "listKata.npy", "r", encoding="utf-8") as f:
+        listKata = [line.strip() for line in f if line.strip()]
 
-    with open(preproc_dir / "txt_metadata.json", "r") as f:
+    # Load IDF (binary float64 array from Go)
+    with open(preproc_dir / "matIDF_database.npy", "rb") as f:
+        idf_data = f.read()
+        idf_vector = np.frombuffer(idf_data, dtype=np.float64)
+
+    # Load U_database (matrix with header "rows cols\n" then binary float64)
+    with open(preproc_dir / "U_database.npy", "rb") as f:
+        header = f.readline().decode('utf-8').strip().split()
+        rows, cols = int(header[0]), int(header[1])
+        data = f.read()
+        U_database = np.frombuffer(data, dtype=np.float64).reshape(rows, cols)
+
+    # Load sigma (binary float64 array from Go)
+    with open(preproc_dir / "sigma_database.npy", "rb") as f:
+        sigma_data = f.read()
+        sigma_database = np.frombuffer(sigma_data, dtype=np.float64)
+
+    # Load D_database (matrix with header)
+    with open(preproc_dir / "D_database.npy", "rb") as f:
+        header = f.readline().decode('utf-8').strip().split()
+        rows, cols = int(header[0]), int(header[1])
+        data = f.read()
+        D_database = np.frombuffer(data, dtype=np.float64).reshape(rows, cols)
+
+    # Load metadata
+    with open(preproc_dir / "txt_metadata.json", "r", encoding="utf-8") as f:
         import json
         metadata = json.load(f)
 
     ids = [item['id'] for item in metadata]
     titles = [item['title'] for item in metadata]
 
-    print("[DEBUG] Loaded LSA result")
-    # print(f"  mean shape = {mean.shape}")
-    # print(f"  Uk shape = {Uk.shape}")
-    # print(f"  coeffs shape = {coeffs.shape}")
-    # print(f"  total images = {len(ids)}")
+    print(f"[DEBUG] Loaded LSA result: {len(ids)} docs, {len(listKata)} terms, U={U_database.shape}, D={D_database.shape}")
 
     return ids, titles, listKata, idf_vector, U_database, sigma_database, D_database
 
@@ -54,46 +73,43 @@ def getQuery(listKata, matIDF_database, U_database, sigma_database) :
 
 def search_query(queryID, preproc_dir: str, k: int = 5) :
     ids, titles, listKata, idf_vector, U_database, sigma_database, D_database = load_lsa_result(preproc_dir)
-    print(f"id query = {queryID}")
-    # banyakKata = len(listKata)
-    # ukuranIDF = len(idf_vector)
-    # print("idf_vector shape:", idf_vector.shape)
-    # idf_vector = np.hstack((idf_vector, 0))
-    # while len(listKata) != len(idf_vector) :
-    #     if len(idf_vector > len(listKata)):
-    #         idf_vector = np.delete(idf_vector, -1)
-    #     else :
-    #         idf_vector = np.hstack(idf_vector, 0)
-    # matIDF_database = sc.sparse.diags(idf_vector, format='csc', dtype=np.float64)
-    # listKata_dipotong = listKata[:ukuranIDF]
     
-    # D_query = getQuery(listKata, matIDF_database, U_database, sigma_database)
-    for i in range (len(D_database)) :
-        if (int(ids[i]) == int(queryID)) :
+    # FIX: Convert queryID to string untuk comparison
+    queryID_str = str(queryID)
+    print(f"[DEBUG] Searching similar books for ID: {queryID_str}")
+    
+    # Find query document vector
+    D_query = None
+    query_idx = -1
+    for i in range(len(D_database)):
+        if str(ids[i]) == queryID_str:
             D_query = D_database[i]
-            print(f"ID ditemukan D_query: {ids[i]}")
+            query_idx = i
+            print(f"[DEBUG] Query book found at index {i}")
             break
     
+    if D_query is None:
+        print(f"[WARNING] Query ID {queryID_str} not found in database")
+        return []
 
+    # Compute cosine similarity with all OTHER documents
     listKemiripan = []
-    for i in range (len(D_database)) :
-        if (ids[i] != queryID) :
+    for i in range(len(D_database)):
+        if i != query_idx:  # FIX: Compare by index, bukan ID string
             score = LSA.cosineSimilarity(D_database[i], D_query)
             listKemiripan.append({
-                # "index": ids[i],
                 "id": ids[i],
-                "similarity": score,
+                "similarity": float(score),  # Ensure float
             })
     
+    # Sort by similarity descending
     listKemiripan = sorted(
         listKemiripan,
         key = lambda x : x["similarity"],
         reverse = True
     )
 
-    # for item in listKemiripan:
-    #     print(f"Doc {item['id']} → similarity = {item['similarity']:.4f}")
-
+    print(f"[DEBUG] Found {len(listKemiripan)} similar books, returning top {k}")
     return listKemiripan[:k]
 
 def search_title (query : str, preproc_dir: str, k : int = 5):

@@ -67,7 +67,24 @@ def remove_stopwords(tokens):
 def stem_tokens(tokens):
     return [stemmer.stem(w) for w in tokens]
 
+# OPTIMIZED: Faster tokenizer (regex split lebih cepet dari NLTK word_tokenize)
+_word_pattern = re.compile(r'\b[a-zA-Z]+\b')
+
+def preprocess_text_fast(text):
+    """Faster version: regex tokenize + inline operations"""
+    # Split words pake regex (lebih cepet dari word_tokenize!)
+    tokens = _word_pattern.findall(text.lower())
+    
+    # Filter stopwords + stem in one pass
+    result = []
+    for w in tokens:
+        if len(w) > 1 and w not in stop_words:  # skip single char + stopwords
+            result.append(stemmer.stem(w))
+    
+    return result
+
 def preprocess_text(text):
+    """Original method (fallback)"""
     tokens = word_tokenize(text)
     tokens = normalize(tokens)
     tokens = remove_stopwords(tokens)

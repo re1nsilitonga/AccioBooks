@@ -17,83 +17,89 @@ def buatVectorRandom(size) :
     return res
 
 def bikinMatriksTermDokumen(docs):
-
+    # OPTIMIZATION 1: Cache preprocessing + fast tokenizer!
+    print(f"   Preprocessing {len(docs)} dokumen (fast mode)...")
+    preprocessed_docs = []
+    
+    # Preprocess semua dokumen sekali aja (pake fast version!)
+    for i, doc in enumerate(docs):
+        preprocessed_docs.append(dp.preprocess_text_fast(doc))
+        if (i + 1) % 100 == 0:
+            print(f"   Progress: {i+1}/{len(docs)} dokumen di-preprocess")
+    
+    print(f"   Preprocessing selesai! Building vocabulary...")
+    
     term_index = {} # Dictionary untuk term -> index
     term_list = []  # List untuk menyimpan semua term unik
-
-    i = 1
-    for doc in docs:
-        tokens = dp.preprocess_text(doc)
-
+    
+    # OPTIMIZATION 2: Build vocab + count dalam satu pass!
+    # Kumpulkan dulu semua term counts per dokumen
+    doc_term_counts = []
+    
+    for i, tokens in enumerate(preprocessed_docs):
+        term_count = defaultdict(int)
         for token in tokens:
             if token not in term_index:
                 term_index[token] = len(term_list)
                 term_list.append(token)
-        print(f"Berhasil masukin token ke list token untuk buku ke-{i}")
-        i += 1
-    
-    row_indices = [] # Indeks baris (Term)
-    col_indices = [] # Indeks kolom (Dokumen)
-    data = []        # Nilai (Term Frequency / Count)
-    
-    M = len(term_list) # Jumlah baris (Terms)
-    D = len(docs)      # Jumlah kolom (Documents)
-
-    i = 1
-    for doc_idx, doc in enumerate(docs):
-        tokens = dp.preprocess_text(doc)
-        term_count = defaultdict(int)
-
-        for token in tokens:
             term_count[token] += 1
         
-        for term, count in term_count.items():
-            if term in term_index:
-                term_idx = term_index[term]
-                
-                row_indices.append(term_idx) # Term ke-i
-                col_indices.append(doc_idx)  # Dokumen ke-j
-                data.append(count)
+        doc_term_counts.append(term_count)
         
-        print(f"Selesai membuat Matrix Term Document untuk buku ke-{i}")
-        i += 1
+        if (i + 1) % 100 == 0:
+            print(f"   Vocab progress: {i+1}/{len(docs)}, {len(term_list)} unique terms")
+    
+    print(f"   Vocabulary built: {len(term_list)} unique terms")
+    print(f"   Building sparse matrix...")
+    
+    # OPTIMIZATION 3: Pre-allocate lists untuk speed
+    row_indices = []
+    col_indices = []
+    data = []
+    
+    M = len(term_list)
+    D = len(docs)
+    
+    # Build sparse matrix dari cached counts
+    for doc_idx, term_count in enumerate(doc_term_counts):
+        for term, count in term_count.items():
+            term_idx = term_index[term]
+            row_indices.append(term_idx)
+            col_indices.append(doc_idx)
+            data.append(count)
 
     doc_term_matrix_sparse = csc_matrix((data, (row_indices, col_indices)), shape=(M, D), dtype=np.float64)
+    print(f"   Matrix created: {M} terms x {D} docs, {len(data)} non-zero entries")
     
     return term_list, doc_term_matrix_sparse
 
 # LSA.py
 
-def bikinMatriksTermDokumenQuery (docs, term_list):
-
+def bikinMatriksTermDokumenQuery(docs, term_list):
     term_index = {term: idx for idx, term in enumerate(term_list)}
     
-    row_indices = [] # Indeks baris (Term)
-    col_indices = [] # Indeks kolom (Dokumen/Query)
-    data = []        # Nilai (Term Frequency / Count)
+    row_indices = []
+    col_indices = []
+    data = []
     
-    M = len(term_list) # Jumlah baris (Terms)
-    D_query = len(docs) # Jumlah kolom (Queries, biasanya 1)
+    M = len(term_list)
+    D_query = len(docs)
 
     for doc_idx, doc in enumerate(docs):
-        tokens = dp.preprocess_text(doc)
+        # OPTIMIZATION: Pake fast tokenizer juga untuk query!
+        tokens = dp.preprocess_text_fast(doc)
         term_count = defaultdict(int)
 
         for token in tokens:
             term_count[token] += 1
         
-        # Iterasi melalui term count di query saat ini
         for term, count in term_count.items():
-            # Hanya masukkan term yang ada di database utama
             if term in term_index:
                 term_idx = term_index[term]
-                
-                # Tambahkan koordinat dan nilai
-                row_indices.append(term_idx) # Term ke-i (dari database)
-                col_indices.append(doc_idx)  # Query ke-j
+                row_indices.append(term_idx)
+                col_indices.append(doc_idx)
                 data.append(count)
     
-    # Membuat Matriks Sparse (M x D_query)
     doc_term_matrix_sparse = csc_matrix(
         (data, (row_indices, col_indices)), 
         shape=(M, D_query), 
@@ -164,27 +170,83 @@ def cariNilaiEigen (matrix, tolerance, max_iter) :
 
     return nilaiEigen, v_awal
 
-def k_eigenTerbesar (matrix, k) :
+def k_eigenTerbesar_randomized(matrix, k):
+    """
+    OPTIMIZATION 2: Randomized eigenvalue decomposition (mirip pca.go)
+    Lebih cepat dari power iteration untuk top-k eigenvalues
+    """
+    n = matrix.shape[0]
+    
+    # Oversampling: ambil lebih banyak untuk akurasi
+    p = min(10, n - k)
+    l = min(k + p, n)
+    
+    print(f"   Randomized method: n={n}, k={k}, l={l}")
+    
+    # 1. Random projection: Omega (n x l) matriks random
+    np.random.seed(42)
+    Omega = np.random.randn(n, l)
+    
+    # 2. Y = A @ Omega (approximate range)
+    Y = matrix @ Omega
+    
+    # 3. Power iteration untuk akurasi (q iterations)
+    q = 2
+    for _ in range(q):
+        Y = matrix @ (matrix @ Y)
+    
+    # 4. QR decomposition untuk orthonormalize
+    Q, _ = np.linalg.qr(Y)
+    
+    # 5. B = Q^T @ A @ Q (project ke subspace kecil)
+    B = Q.T @ matrix @ Q
+    
+    # 6. Eigendecomposition dari matrix kecil B (l x l)
+    eigenvalues_full, eigenvectors_B = np.linalg.eigh(B)
+    
+    # 7. Urutkan descending, ambil top-k
+    idx = np.argsort(eigenvalues_full)[::-1][:k]
+    eigenvalues = eigenvalues_full[idx]
+    eigenvectors_B = eigenvectors_B[:, idx]
+    
+    # 8. Project balik ke space asli: V = Q @ eigenvectors_B
+    eigenvectors = Q @ eigenvectors_B
+    
+    # Format sesuai output lama
+    listNilaiEigen = [[val] for val in eigenvalues]
+    listVektorEigen = [eigenvectors[:, i] for i in range(k)]
+    
+    print(f"   Top-{k} eigenvalues: {eigenvalues[:min(k,5)]}")
+    
+    return listNilaiEigen, listVektorEigen
 
+def k_eigenTerbesar(matrix, k):
+    """Wrapper: pilih method berdasarkan ukuran matrix"""
+    n = matrix.shape[0]
+    
+    # Untuk matrix kecil (<200), pake method lama
+    if n < 200:
+        return k_eigenTerbesar_old(matrix, k)
+    
+    # Untuk matrix besar, pake randomized (jauh lebih cepat!)
+    return k_eigenTerbesar_randomized(matrix, k)
+
+def k_eigenTerbesar_old(matrix, k):
+    """Method lama (slow tapi tetap ada untuk fallback)"""
     listNilaiEigen = []
     listVektorEigen = []
 
     tolerance = 1e-9
     max_iter = 2000
 
-    for i in range(k) :
+    for i in range(k):
         nilaiEigen, vektorEigen = cariNilaiEigen(matrix, tolerance, max_iter)
         listNilaiEigen.append([nilaiEigen])
         listVektorEigen.append(vektorEigen)
 
-        # rumusnya : A2 = A - lambda(1)*v1*v1_T
-        # mat2 = matrix - (nilaiEigen * vektorEigen @ vektorEigen.T)
         mat2 = nilaiEigen * np.outer(vektorEigen, vektorEigen)
         matrix = matrix - mat2
         matrix = (matrix + matrix.T)/2
-        # mat2 = mu.kaliSkalarMatrix(vektorEigen, nilaiEigen)
-        # mat2 = mu.kaliMatrix(mat2, mu.transposeMatrix(vektorEigen))
-        # matrix = mu.kurangMatrix(matrix, mat2)
 
     return listNilaiEigen, listVektorEigen
 
