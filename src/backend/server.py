@@ -6,7 +6,8 @@ from pathlib import Path
 import sys
 import json
 from src.backend.ImageProcess.image_search import search_image as search_image_func
-from src.backend.TextProcess.text_search import search_query as search_text_func
+from src.backend.TextProcess.text_search import search_title as search_title_func
+from src.backend.TextProcess.text_search import search_query as search_query_func
 import shutil
 
 # ======== SETUP FASTAPI ========
@@ -24,9 +25,11 @@ app.add_middleware(
 BACKEND_DIR = Path(__file__).resolve().parent
 IMAGE_PROCESS_DIR = BACKEND_DIR / "ImageProcess"
 MAKEDATA_SCRIPT = IMAGE_PROCESS_DIR / "main.py"
+MAKEDATA_NAME = "src.backend.ImageProcess.main"
 SEARCH_SCRIPT = IMAGE_PROCESS_DIR / "image_search.py"
 TEXT_PROCESS_DIR = BACKEND_DIR / "TextProcess"
 TEXT_MAKEDATA_SCRIPT = TEXT_PROCESS_DIR / "main.py"
+TEXT_MAKEDATA_NAME = "src.backend.TextProcess.main"
 TEXT_SEARCH_SCRIPT = TEXT_PROCESS_DIR / "text_search.py"
 ROOT_DIR = BACKEND_DIR.parents[1]
 DATA_DIR = ROOT_DIR / "data"
@@ -80,19 +83,24 @@ def generate_preproc():
                 return
     
     # # ini buat lsa (disabled untuk sekarang)
-    # preproc_text_dir = DATA_DIR / "preproc"
-    # required_text = [
-    #     preproc_text_dir / "listKata.npy",
-    #     preproc_text_dir / "matIDF_database.npy", 
-    #     preproc_text_dir / "U_database.npy",
-    #     preproc_text_dir / "sigma_database.npy",
-    #     preproc_text_dir / "D_database.npy",
-    #     preproc_text_dir / "txt_ids.json",
-    # ]
-    # if all(p.exists() for p in required_text):
-    #     return # Jika semua file teks sudah ada, keluar
-        
-    # subprocess.run([PYTHON, str(TEXT_MAKEDATA_SCRIPT)], check=True) # TEXT_MAKEDATA_SCRIPT = TextProcess/main.py
+    preproc_text_dir = DATA_DIR / "preproc"
+    required_text = [
+        preproc_text_dir / "listKata.npy",
+        preproc_text_dir / "matIDF_database.npy", 
+        preproc_text_dir / "U_database.npy",
+        preproc_text_dir / "sigma_database.npy",
+        preproc_text_dir / "D_database.npy",
+        preproc_text_dir / "txt_ids.json",
+    ]
+    if all(p.exists() for p in required_text):
+        return # Jika semua file teks sudah ada, keluar
+
+    # Run text preprocessing as a module so relative imports inside TextProcess work
+    try:
+        subprocess.run([PYTHON, "-m", TEXT_MAKEDATA_NAME], cwd=ROOT_DIR, check=True)
+    except subprocess.CalledProcessError as e:
+        print(f"Text preprocessing failed: {e}")
+        raise
 
 # ======== 2. Endpoint test ========
 @app.get("/")
@@ -199,44 +207,40 @@ async def search_image(file: UploadFile = File(...)):
     return {"matches": resp}
 
 # ======== 4. SEARCH TEXT ENDPOINT (disabled) ========
-# @app.get("/api/search-text")
-# def search_text(query: str):
-#     if not query:
-#         return {"matches": []}
+# Text search endpoints are intentionally disabled in this branch.
+# To re-enable, restore the implementation from your previous commit
+# and ensure the functions in `src.backend.TextProcess` are imported
+# and called correctly. Leaving this disabled avoids startup errors.
+
+# ======== 5. SEARCH RECOMMENDATION ENDPOINT ========
+@app.get("/api/recommend/{book_id}")
+def recommend_books(book_id: int):
     
-#     # Panggil fungsi pencarian dari text_search.py
-#     try:
-#         top_matches = search_text_func(
-#             query=query, 
-#             preproc_dir=str(DATA_DIR / "preproc"), 
-#             k=5
-#         ) 
-        
-#         matches = top_matches
-#     except Exception as e:
-#         print(f"Error during text search: {e}")
-#         matches = []
+    try :
+        top_matches = search_query_func(queryID=book_id, preproc_dir=str(DATA_DIR / "preproc"), k=5)
+    except Exception as e:
+        print(f"Error during recommendation search: {e}")
+        top_matches = []
+    
+    books_file = DATA_DIR / "books.json"
+    books_meta = {}
+    if books_file.exists():
+        with open(books_file, "r", encoding="utf-8") as f:
+            books_meta = json.load(f)
 
-#     # Ambil metadata buku untuk ditampilkan di frontend
-#     books_file = DATA_DIR / "books.json"
-#     books_meta = {}
-#     if books_file.exists():
-#         with open(books_file, "r", encoding="utf-8") as f:
-#             books_meta = json.load(f)
-
-#     resp = []
-#     for m in matches:
-#         bid = str(m["id"])
-#         meta = books_meta.get(bid, {})
-#         cover = meta.get("cover", "")
-#         cover_name = Path(cover).name if cover else ""
-#         resp.append({
-#             "id": int(bid) if bid.isdigit() else bid,
-#             "title": meta.get("title", ""),
-#             "author": meta.get("author", ""),
-#             "synopsis": meta.get("synopsis", ""),
-#             "cover_image": f"http://localhost:8000/static/covers/{cover_name}" if cover_name else "",
-#             "similarity": m.get("similarity", 0.0)
-#         })
-
-#     return {"matches": resp}
+    resp = []
+    for m in top_matches:
+        bid = str(m["id"])
+        meta = books_meta.get(bid, {})
+        cover = meta.get("cover", "")
+        cover_name = Path(cover).name if cover else ""
+        resp.append({
+            "id": int(bid) if bid.isdigit() else bid,
+            "title": meta.get("title", ""),
+            "author": meta.get("author", ""),
+            "synopsis": meta.get("synopsis", ""),
+            "cover_image": f"http://localhost:8000/static/{cover}" if cover else "", # NOTE: Pastikan path cover image benar
+            "similarity": m.get("similarity", 0.0)
+        })
+    
+    return {"recommendations": resp}

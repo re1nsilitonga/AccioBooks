@@ -3,7 +3,7 @@ import Navbar from "../components/Navbar";
 import BookCard from "../components/BookCard";
 import Layout from "../components/Layout";
 import type { Book, SearchMode } from "../types";
-import { getBooks, searchBooks, searchByImage, fetchBooks } from "../data/api";
+import { getBooks, searchBooks, searchByImage, searchByTitle, fetchBooks } from "../data/api";
 import { ChevronLeft, ChevronRight, ArrowLeft, X } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 
@@ -17,9 +17,21 @@ const Home: React.FC = () => {
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(10);
+  const [totalPages, setTotalPages] = useState(27);
   const [isSearchActive, setIsSearchActive] = useState(false);
+  const [totalSearchResults, setTotalSearchResults] = useState<Book[]>([]); 
   const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    if (isSearchActive) {
+        const size = 20; 
+        const start = (currentPage - 1) * size;
+        const end = start + size;
+        setBooks(totalSearchResults.slice(start, end));
+    } else {
+        loadBooks(currentPage);
+    }
+  }, [currentPage, isSearchActive, totalSearchResults]); 
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -54,26 +66,55 @@ const Home: React.FC = () => {
     setCurrentPage(1);
     setIsSearchActive(true);
     try {
-      let results: Book[] = [];
-      if (mode === "image") {
-        results = await searchByImage(query as File);
-      } else if (
-        (mode === "title" || mode === "topic") &&
-        typeof query === "string"
-      )
-        results = await searchBooks(query, mode);
-      setBooks(results);
-      setTotalPages(1);
+      let allResults: Book[] = [];
+      const size = 20;
+
+      if (mode == "image") {
+        allResults = await searchByImage(query as File);
+      }
+      else if ((mode == "title" || mode == "topic") && typeof query === "string") {
+        allResults = await searchByTitle(query as string);
+      }
+      const calculatedTotalPages = Math.max(1, Math.ceil(allResults.length / size));
+      setTotalSearchResults(allResults);
+      setTotalPages(calculatedTotalPages);
+      setBooks(allResults.slice(0, size));
     } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+        console.error(error);
+        setTotalSearchResults([]);
+        setBooks([]);
+        setTotalPages(1);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+  //   try {
+  //     let results: Book[] = [];
+  //     if (mode === "image") {
+  //       results = await searchByImage(query as File);
+  //     } else if (
+  //       (mode === "title" || mode === "topic") &&
+  //       typeof query === "string"
+  //     ) {
+  //       results = await searchBooks(query, mode);
+  //       // results = await searchByTitle(query as string);
+  //     }
+        
+  //     setBooks(results);
+  //     setTotalPages(1);
+  //   } catch (error) {
+  //     console.error(error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   const handleBackToHome = () => {
     setIsSearchActive(false);
     setCurrentPage(1);
+    setTotalSearchResults([]);
+    setTotalPages(27);
   };
 
   const pageNumbers = useMemo(() => {
@@ -264,7 +305,7 @@ const Home: React.FC = () => {
           </>
         )}
 
-        {!loading && books.length > 0 && totalPages > 1 && !isSearchActive && (
+        {!loading && books.length > 0 && totalPages > 1 && /*!isSearchActive &&*/ (
           <div className="flex justify-center items-center mt-16 gap-2">
             <button
               onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}

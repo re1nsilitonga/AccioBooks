@@ -142,6 +142,23 @@ export const searchByImage = async (file: File) => {
   return (data.matches ?? []) as Book[];
 };
 
+export const searchByTitle = async (query: string) => {
+  const params = new URLSearchParams({ query: query });
+  
+  const url = `${BASE_URL}/api/search-text?${params.toString()}`;
+
+  const res = await fetch(url, {
+    method: "GET", 
+  });
+
+  if (!res.ok) {
+    throw new Error(`API error: ${res.status} - Could not search by title.`);
+  }
+
+  const data = await res.json();
+  return (data.matches ?? []) as Book[];
+};
+
 export const fetchBook = async (id: number) => {
   const res = await fetch(`${BASE_URL}/api/book/${id}`);
   if (!res.ok) throw new Error(`API error: ${res.status}`);
@@ -155,3 +172,16 @@ export const fetchBooks = async (page: number = 1, size: number = 20) => {
   return data.books as Book[];
 };
 
+export const fetchRecommendations = async (bookId: number) => {
+  const res = await fetch(`${BASE_URL}/api/recommend/${bookId}`);
+  
+  if (!res.ok) {
+    // Jika gagal, kembalikan array kosong daripada throw error
+    console.error(`API error fetching recommendations: ${res.status}`);
+    return [] as Book[]; 
+  }
+
+  const data = await res.json();
+  // Asumsi backend mengembalikan { "recommendations": [...] }
+  return (data.recommendations ?? []) as Book[];
+};

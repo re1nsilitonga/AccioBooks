@@ -5,10 +5,12 @@ from pathlib import Path
 from scipy.sparse import csc_matrix
 import scipy as sc
 
-import dataPreparation as dp
-import LSA
+# import dataPreparation as dp
+# import LSA
+from . import dataPreparation as dp
+from . import LSA
 
-def simpanPreprocessing(idBuku, listKata, matIDF_database, U_database, sigma_database, D_database, folderSimpan="data/preproc") :
+def simpanPreprocessing(idBuku, titles, listKata, matIDF_database, U_database, sigma_database, D_database, folderSimpan="data/preproc") :
     folderSimpan = Path(folderSimpan)
     folderSimpan.mkdir(parents=True, exist_ok=True)
 
@@ -21,8 +23,12 @@ def simpanPreprocessing(idBuku, listKata, matIDF_database, U_database, sigma_dat
     np.save(folderSimpan / "sigma_database.npy", sigma_database)
     np.save(folderSimpan / "D_database.npy", D_database)
 
-    with open(folderSimpan / "txt_ids.json", "w", encoding="utf-8") as f:
-        json.dump(idBuku, f, indent=2)
+    metadata = []
+    for i in range(len(idBuku)) :
+        metadata.append({"id": idBuku[i], "title": titles[i]})
+
+    with open(folderSimpan / "txt_metadata.json", "w", encoding="utf-8") as f:
+        json.dump(metadata, f, indent=2)
 
     print(f"Berhasil menyimpan semua hasil LSA ke {folderSimpan}")
 
@@ -30,8 +36,7 @@ BASE_DIR = Path(__file__).resolve().parents[3]
 def Preprocessing(
     fileJSON = BASE_DIR / "data" / "books.json",
     folderBuku = BASE_DIR / "data" / "txt",
-    folderSimpan = BASE_DIR / "data" / "preproc",
-    jumlahKomponen=50
+    folderSimpan = BASE_DIR / "data" / "preproc"
 ):
     print("========================================")
     print("====== MEMULAI PREPROCESSING TEXT ======")
@@ -44,7 +49,7 @@ def Preprocessing(
 
     # 2) Membaca isi buku dan memasukkannya ke dalam arrayOfDocument
     print("\n[STEP 2] Membaca isi buku...")
-    ids, arrayOfDokumen = dp.read_documents(isiBuku)
+    ids, titles, arrayOfDokumen = dp.read_documents(isiBuku)
     # arrayOfDokumen = ["The quick brown fox jumps over the lazy dog.", 
     #                 "The quick programmer jumped on laziness.",
     #                 "A fox and a dog were playing quickly.",
@@ -65,7 +70,7 @@ def Preprocessing(
 
     ATA = matTF_IDF.transpose() @ matTF_IDF
     ATA_dense = ATA.toarray()
-    arrayEigen, arrayVektorEigen = LSA.k_eigenTerbesar(ATA_dense, 3)
+    arrayEigen, arrayVektorEigen = LSA.k_eigenTerbesar(ATA_dense, 5)
 
     # n = len(matTF_IDF[0])
     # m = len(matTF_IDF)
@@ -78,7 +83,7 @@ def Preprocessing(
         if (arrayEigen[i][0] != 0) :
             sigma[i][i] = math.sqrt(arrayEigen[i][0])
 
-    normalized_V = [[0 for j in range(n)] for i in range(k)]
+    # normalized_V = [[0 for j in range(n)] for i in range(k)]
     normalized_V = np.zeros((k, n))
 
     for i in range(k) :
@@ -98,7 +103,7 @@ def Preprocessing(
 
     # 5) Simpan semua hasil
     print("\n[STEP 5] Menyimpan semua output LSA...")
-    simpanPreprocessing(ids, listKata, matIDF, U, sigma, D, folderSimpan)
+    simpanPreprocessing(ids, titles, listKata, matIDF, U, sigma, D, folderSimpan)
 
 
     print("\n==========================================")
