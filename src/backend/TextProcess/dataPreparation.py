@@ -32,7 +32,7 @@ def loadIsiBuku(fileJSON=BASE_DIR / "data" / "books.json", fileTxt=BASE_DIR / "d
         pathTxt = fileTxt / nameTxt
 
         if pathTxt.exists():
-            ArrayText.append({"id": book_id, "path": str(pathTxt)})
+            ArrayText.append({"id": book_id, "path": str(pathTxt), "title": meta.get("title", f"Untitled Book {book_id}")})
         else:
             print(f"Tidak Menemukan file isi buku untuk id {book_id} di {pathTxt}")
 
@@ -42,13 +42,15 @@ def loadIsiBuku(fileJSON=BASE_DIR / "data" / "books.json", fileTxt=BASE_DIR / "d
 def read_documents(ArrayText):
     docs = []
     ids = []
+    titles = []
 
     for item in ArrayText:
         with open(item["path"], "r", encoding="utf-8") as f:
             docs.append(f.read())
             ids.append(item["id"])
+            titles.append(item["title"])
 
-    return ids, docs
+    return ids, titles, docs
 
 def normalize(tokens):
     clean = []

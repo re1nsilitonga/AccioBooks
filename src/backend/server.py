@@ -6,7 +6,8 @@ from pathlib import Path
 import sys
 import json
 from src.backend.ImageProcess.image_search import search_image as search_image_func
-from src.backend.TextProcess.text_search import search_query as search_text_func
+from src.backend.TextProcess.text_search import search_title as search_title_func
+from src.backend.TextProcess.text_search import search_query as search_query_func
 
 # ======== SETUP FASTAPI ========
 app = FastAPI()
@@ -23,9 +24,11 @@ app.add_middleware(
 BACKEND_DIR = Path(__file__).resolve().parent
 IMAGE_PROCESS_DIR = BACKEND_DIR / "ImageProcess"
 MAKEDATA_SCRIPT = IMAGE_PROCESS_DIR / "main.py"
+MAKEDATA_NAME = "src.backend.ImageProcess.main"
 SEARCH_SCRIPT = IMAGE_PROCESS_DIR / "image_search.py"
 TEXT_PROCESS_DIR = BACKEND_DIR / "TextProcess"
 TEXT_MAKEDATA_SCRIPT = TEXT_PROCESS_DIR / "main.py"
+TEXT_MAKEDATA_NAME = "src.backend.TextProcess.main"
 TEXT_SEARCH_SCRIPT = TEXT_PROCESS_DIR / "text_search.py"
 ROOT_DIR = BACKEND_DIR.parents[1]
 DATA_DIR = ROOT_DIR / "data"
@@ -49,6 +52,7 @@ def generate_preproc():
     # if all(p.exists() for p in required):
     #     return
     if not all(p.exists() for p in required) :
+        # subprocess.run([PYTHON, "-m", str(MAKEDATA_NAME)], check=True)
         subprocess.run([PYTHON, str(MAKEDATA_SCRIPT)], check=True)
     
     # ini buat lsa
@@ -59,12 +63,12 @@ def generate_preproc():
         preproc_text_dir / "U_database.npy",
         preproc_text_dir / "sigma_database.npy",
         preproc_text_dir / "D_database.npy",
-        preproc_text_dir / "txt_ids.json",
+        preproc_text_dir / "txt_metadata.json",
     ]
     if all(p.exists() for p in required_text):
         return # Jika semua file teks sudah ada, keluar
         
-    subprocess.run([PYTHON, str(TEXT_MAKEDATA_SCRIPT)], check=True) # TEXT_MAKEDATA_SCRIPT = TextProcess/main.py
+    subprocess.run([PYTHON, "-m", str(TEXT_MAKEDATA_NAME)], check=True) # TEXT_MAKEDATA_SCRIPT = TextProcess/main.py
 
 # ======== 2. Endpoint test ========
 @app.get("/")
@@ -178,11 +182,11 @@ def search_text(query: str):
     
     # Panggil fungsi pencarian dari text_search.py
     try:
-        top_matches = search_text_func(
+        top_matches = search_title_func(
             query=query, 
             preproc_dir=str(DATA_DIR / "preproc"), 
             k=5
-        ) 
+        )
         
         matches = top_matches
     except Exception as e:
@@ -212,3 +216,36 @@ def search_text(query: str):
         })
 
     return {"matches": resp}
+
+# ======== 5. SEARCH RECOMMENDATION ENDPOINT ========
+@app.get("/api/recommend/{book_id}")
+def recommend_books(book_id: int):
+    
+    try :
+        top_matches = search_query_func(queryID=book_id, preproc_dir=str(DATA_DIR / "preproc"), k=5)
+    except Exception as e:
+        print(f"Error during recommendation search: {e}")
+        top_matches = []
+    
+    books_file = DATA_DIR / "books.json"
+    books_meta = {}
+    if books_file.exists():
+        with open(books_file, "r", encoding="utf-8") as f:
+            books_meta = json.load(f)
+
+    resp = []
+    for m in top_matches:
+        bid = str(m["id"])
+        meta = books_meta.get(bid, {})
+        cover = meta.get("cover", "")
+        cover_name = Path(cover).name if cover else ""
+        resp.append({
+            "id": int(bid) if bid.isdigit() else bid,
+            "title": meta.get("title", ""),
+            "author": meta.get("author", ""),
+            "synopsis": meta.get("synopsis", ""),
+            "cover_image": f"http://localhost:8000/static/{cover}" if cover else "", # NOTE: Pastikan path cover image benar
+            "similarity": m.get("similarity", 0.0)
+        })
+    
+    return {"recommendations": resp}

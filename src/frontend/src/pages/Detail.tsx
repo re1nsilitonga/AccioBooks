@@ -2,10 +2,11 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, BookOpen, Sun, Moon } from "lucide-react";
 import type { Book } from "../types";
-import { fetchBook } from "../data/api";
+import { fetchBook, fetchRecommendations } from "../data/api";
 import BookCard from "../components/BookCard";
 import Layout from "../components/Layout";
 import useDarkMode from "../hooks/useDarkMode";
+
 
 const Detail: React.FC = () => {
   const { id } = useParams();
@@ -19,12 +20,17 @@ const Detail: React.FC = () => {
     const load = async () => {
       const bookId = Number(id);
       try {
+        // bukunya
         const b = await fetchBook(bookId);
         setBook(b);
+        // rekomendasinya
+        const recs = await fetchRecommendations(bookId);
+        setRecommendations(recs);
       } catch (e) {
         console.error(e);
+        setRecommendations([]);
       }
-      setRecommendations([]);
+      
     };
     load();
   }, [id]);
@@ -110,11 +116,18 @@ const Detail: React.FC = () => {
             <h2 className="text-3xl font-bold text-center text-brand-red mb-10 font-serif">
               Recommended Books
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               {recommendations.map((rec) => (
                 <BookCard key={rec.id} book={rec} />
               ))}
-            </div>
+            </div> */}
+            <div className="grid grid-flow-col auto-cols-max overflow-x-auto gap-8 pb-4 custom-scrollbar"> 
+            {recommendations.map((rec) => (
+              <div key={rec.id} className="w-52"> 
+                  <BookCard book={rec} />
+              </div>
+            ))}
+          </div>
           </div>
         </div>
       </div>
