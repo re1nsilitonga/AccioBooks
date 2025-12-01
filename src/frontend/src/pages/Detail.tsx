@@ -47,7 +47,6 @@ const Detail: React.FC = () => {
   return (
     <Layout>
       <div className="bg-brand-cream min-h-screen pb-20 transition-colors duration-300">
-        {/* Header: Hapus border-b */}
         <div className="bg-brand-surface shadow-sm sticky top-0 z-15 transition-colors duration-300">
           <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
             <button
@@ -63,7 +62,7 @@ const Detail: React.FC = () => {
 
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-full bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-brand-gold hover:bg-gray-200 dark:hover:bg-white/20 transition-all"
+              className="p-3 rounded-full bg-gray-100 dark:bg-white/10 text-black dark:text-yellow-400 hover:bg-gray-200 dark:hover:bg-white/20 transition-all"
             >
               {isDark ? <Sun size={20} /> : <Moon size={20} />}
             </button>

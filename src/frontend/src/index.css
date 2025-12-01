@@ -5,9 +5,9 @@
 
 @theme {
   /* --- LIGHT MODE (Default) --- */
-  --color-brand-red: #8b0000; /* Merah Marun */
+  --color-brand-red: #730102; /* Merah Marun */
   --color-brand-gold: #d4af37; /* Emas */
-  --color-brand-cream: #fdfbf7; /* Cream Terang */
+  --color-brand-cream: #f8f5ef; /* Cream Terang */
   --color-brand-dark: #1a1a1a; /* Hitam Teks */
   --color-brand-surface: #ffffff; /* Putih Kartu */
 
@@ -17,13 +17,11 @@
 
 /* --- DARK MODE PALETTE (Slytherin Theme) --- */
 .dark {
-  /* Mapping warna sesuai permintaan: */
-  --color-brand-red: #1e6f50; /* Hijau Zamrud (Menggantikan Merah) */
-  --color-brand-gold: #b1b3b3; /* Silver/Abu (Menggantikan Emas) */
-
-  --color-brand-cream: #142424; /* Hitam Teal (Background Utama) */
-  --color-brand-surface: #185532; /* Hijau Tua (Background Kartu/Navbar) */
-  --color-brand-dark: #e3e5e5; /* Putih Abu (Teks Utama) */
+  --color-brand-red: #2a623d;
+  --color-brand-gold: #67dd8f;
+  --color-brand-cream: #0a2514;
+  --color-brand-surface: #000000;
+  --color-brand-dark: #9ca3af;
 }
 
 /* Global Styles */
