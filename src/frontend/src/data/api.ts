@@ -213,6 +213,19 @@ export const fetchBooks = async (page: number = 1, size: number = 20) => {
   return data.books as Book[];
 };
 
+// Return books with pagination metadata
+export const fetchBooksPage = async (page: number = 1, size: number = 20) => {
+  const res = await fetch(`${BASE_URL}/api/books?page=${page}&size=${size}`);
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  const data = await res.json();
+  return {
+    books: (data.books ?? []) as Book[],
+    total: Number(data.total ?? 0),
+    page: Number(data.page ?? page),
+    size: Number(data.size ?? size),
+  };
+};
+
 export const fetchRecommendations = async (bookId: number) => {
   const res = await fetch(`${BASE_URL}/api/recommend/${bookId}`);
 

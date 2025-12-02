@@ -4,11 +4,11 @@ import BookCard from "../components/BookCard";
 import Layout from "../components/Layout";
 import type { Book, SearchMode } from "../types";
 import {
-  getBooks,
   searchBooks,
   searchByImage,
   fetchBooks,
   searchByDocument,
+  fetchBooksPage,
 } from "../data/api";
 import { ChevronLeft, ChevronRight, ArrowLeft, X } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
@@ -41,13 +41,19 @@ const Home: React.FC = () => {
   const loadBooks = async (page: number) => {
     setLoading(true);
     try {
-      let data: Book[] = [];
+      // Prefer API that returns pagination metadata
+      const pageSize = 20;
       try {
-        data = await fetchBooks(page, 20);
+        const { books: data, total } = await fetchBooksPage(page, pageSize);
+        setBooks(data);
+        setTotalPages(Math.max(1, Math.ceil(total / pageSize)));
       } catch {
-        data = await getBooks(page);
+        // Fallback: legacy call without total metadata
+        const data = await fetchBooks(page, pageSize);
+        setBooks(data);
+        // If total unknown, keep current totalPages or set minimal 1
+        setTotalPages((prev) => (prev && prev > 0 ? prev : 1));
       }
-      setBooks(data);
     } catch (error) {
       console.error(error);
     } finally {
