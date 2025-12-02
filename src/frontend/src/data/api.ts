@@ -112,6 +112,29 @@ export const getBooks = async (page: number = 1) => {
 export const searchBooks = async (query: string, mode: SearchMode) => {
   console.log(`Searching by ${mode}: ${query}`);
 
+  // If searching by title, prefer the backend search endpoint
+  if (mode === "title") {
+    try {
+      const results = await searchByTitle(query);
+      return results;
+    } catch (err) {
+      console.error("searchByTitle failed, falling back to local results:", err);
+      // continue to local fallback
+    }
+  }
+  
+  // If searching by topic, prefer backend topic search
+  if (mode === "topic") {
+    try {
+      const results = await searchByTopic(query, 5);
+      return results;
+    } catch (err) {
+      console.error("searchByTopic failed, falling back to local results:", err);
+      // continue to local fallback
+    }
+  }
+
+  // Local (dummy) fallback for other modes or if backend fails
   const searchResults = baseBooks.map((book, index) => ({
     ...book,
     similarity: 0.98 - index * 0.05,
@@ -144,17 +167,29 @@ export const searchByImage = async (file: File) => {
 
 export const searchByTitle = async (query: string) => {
   const params = new URLSearchParams({ query: query });
-  
+
   const url = `${BASE_URL}/api/search-text?${params.toString()}`;
 
   const res = await fetch(url, {
-    method: "GET", 
+    method: "GET",
   });
 
   if (!res.ok) {
     throw new Error(`API error: ${res.status} - Could not search by title.`);
   }
 
+  const data = await res.json();
+  return (data.matches ?? []) as Book[];
+};
+
+export const searchByTopic = async (query: string, k: number = 5) => {
+  const params = new URLSearchParams({ query: query, k: String(k) });
+  const url = `${BASE_URL}/api/search-topic?${params.toString()}`;
+
+  const res = await fetch(url, { method: "GET" });
+  if (!res.ok) {
+    throw new Error(`API error: ${res.status} - Could not search by topic.`);
+  }
   const data = await res.json();
   return (data.matches ?? []) as Book[];
 };
