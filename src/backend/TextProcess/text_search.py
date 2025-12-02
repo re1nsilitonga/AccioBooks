@@ -183,6 +183,100 @@ def search_uploaded_txt_content(text: str, preproc_dir: str, k: int = 5):
 
     results.sort(key=lambda x: x["similarity"], reverse=True)
     return results[:k]
+
+def search_topic(query: str, preproc_dir: str, k: int = 5):
+    """Search by free-text topic/query using LSA projection of the query.
+    Returns top-k documents by cosine similarity between query vector and document vectors.
+    
+    NOTE: The vocabulary contains only mid-frequency terms (appearing in 5-261 documents).
+    Very common words (love, time, man, etc.) are filtered out. 
+    Queries with no vocabulary matches will return empty results.
+    """
+    ids, titles, listKata, idf_vector, U_database, sigma_database, D_database = load_lsa_result(preproc_dir)
+
+    # Build term-document matrix for the query (M x 1 sparse)
+    termDokum = LSA.bikinMatriksTermDokumenQuery([query], listKata)
+    matTF = LSA.buatMatriksTF(termDokum)
+
+    # Ensure idf is a diagonal sparse matrix
+    try:
+        import scipy.sparse as sps
+        if isinstance(idf_vector, (list, tuple)):
+            idf_arr = np.array(idf_vector, dtype=np.float64)
+            idf_diag = sps.diags(idf_arr, format="csc")
+        elif isinstance(idf_vector, np.ndarray):
+            idf_diag = sps.diags(idf_vector, format="csc")
+        else:
+            # fallback: try to coerce
+            idf_arr = np.array(idf_vector, dtype=np.float64)
+            idf_diag = sps.diags(idf_arr, format="csc")
+    except Exception:
+        # If scipy.sparse unavailable, fall back to dense multiplication
+        idf_diag = None
+
+    if idf_diag is not None:
+        matTF_IDF = idf_diag @ matTF
+    else:
+        # elementwise multiply rows
+        matTF_IDF = matTF.multiply(np.array(idf_vector)[:, None])
+
+    # Determine available latent dimension and use requested k (topics)
+    if hasattr(D_database, "shape"):
+        full_k = D_database.shape[1]
+    else:
+        full_k = len(D_database[0]) if len(D_database) > 0 else 0
+
+    use_k = max(1, min(k, full_k))
+
+    # Prepare U, sigma, D truncated to first use_k topics
+    U_sub = U_database[:, :use_k]
+
+    # Normalize/reshape sigma_database to 2D if necessary
+    sigma_arr = sigma_database
+    try:
+        sigma_mat = np.array(sigma_arr)
+        if sigma_mat.ndim == 1:
+            sigma_mat = np.diag(sigma_mat)
+    except Exception:
+        sigma_mat = np.eye(use_k)
+
+    sigma_sub = sigma_mat[:use_k, :use_k]
+
+    D_sub = D_database[:, :use_k]
+
+    # Project query into LSA space using truncated U and sigma
+    # matTF_IDF shape: (M, 1) where M = vocab size
+    # U_sub shape: (M, use_k)
+    # We need: U_sub.T @ matTF_IDF → (use_k, M) @ (M, 1) = (use_k, 1)
+    # Then multiply by inverse(sigma_sub) → (use_k, use_k) @ (use_k, 1) = (use_k, 1)
+    try:
+        # Try sparse matrix multiplication
+        temp = U_sub.T @ matTF_IDF  # (use_k, 1)
+        D_query = LSA.inversSigma(sigma_sub) @ temp  # (use_k, use_k) @ (use_k, 1)
+    except Exception:
+        # Fallback to dense
+        temp = U_sub.T @ matTF_IDF.toarray()
+        D_query = LSA.inversSigma(sigma_sub) @ temp
+
+    Dq = D_query.flatten()
+
+    # Check if query vector is all zeros (no vocabulary matches)
+    if np.allclose(Dq, 0):
+        print(f"[WARNING] Query '{query}' produced zero vector - no vocabulary matches")
+        print(f"[INFO] Vocabulary contains mid-frequency terms only. Try:")
+        print(f"  - More specific/rare words (character names, places, unusual terms)")
+        print(f"  - Or use title search for common words")
+        # Fallback: return empty or try title search
+        # For now, return empty to signal no matches
+        return []
+
+    listKemiripan = []
+    for i in range(len(D_sub)):
+        score = LSA.cosineSimilarity(D_sub[i], Dq)
+        listKemiripan.append({"id": ids[i], "similarity": float(score)})
+
+    listKemiripan = sorted(listKemiripan, key=lambda x: x["similarity"], reverse=True)
+    return listKemiripan[:k]
 # search_query()
 
 # query = input()

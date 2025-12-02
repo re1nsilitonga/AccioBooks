@@ -149,11 +149,11 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 		}
 	}
 	
-	minDocs := 5   // Keep terms in at least 5 docs
-	maxDocs := int(float64(len(docs)) * 0.5)  // Remove very common terms
+	minDocs := 3   // Keep terms in at least 3 docs (was 5)
+	maxDocs := int(float64(len(docs)) * 0.8)  // Keep more common terms (was 0.5)
 	
 	// Limit max vocabulary size for performance
-	maxVocabSize := 10000
+	maxVocabSize := 15000  // Increased from 10000 to include more terms
 	
 	// Collect valid terms with their counts
 	type termCount struct {

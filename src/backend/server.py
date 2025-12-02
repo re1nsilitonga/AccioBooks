@@ -9,6 +9,7 @@ from src.backend.ImageProcess.image_search import search_image as search_image_f
 from src.backend.TextProcess.text_search import search_title as search_title_func
 from src.backend.TextProcess.text_search import search_query as search_query_func
 from src.backend.TextProcess.text_search import search_uploaded_txt_content as search_uploaded_txt_func
+from src.backend.TextProcess.text_search import search_topic as search_topic_func
 import shutil
 
 # ======== SETUP FASTAPI ========
@@ -284,6 +285,37 @@ def search_by_title(query: str, k: int = 5):
             "similarity": m.get("similarity", 0.0)
         })
     
+    return {"matches": resp}
+
+
+@app.get("/api/search-topic")
+def search_by_topic(query: str, k: int = 5):
+    try:
+        top_matches = search_topic_func(query=query, preproc_dir=str(DATA_DIR / "preproc"), k=k)
+    except Exception as e:
+        print(f"Error during topic search: {e}")
+        top_matches = []
+
+    books_file = DATA_DIR / "books.json"
+    books_meta = {}
+    if books_file.exists():
+        with open(books_file, "r", encoding="utf-8") as f:
+            books_meta = json.load(f)
+
+    resp = []
+    for m in top_matches:
+        bid = str(m["id"])
+        meta = books_meta.get(bid, {})
+        cover = meta.get("cover", "")
+        resp.append({
+            "id": int(bid) if bid.isdigit() else bid,
+            "title": meta.get("title", ""),
+            "author": meta.get("author", ""),
+            "synopsis": meta.get("synopsis", ""),
+            "cover_image": f"http://localhost:8000/static/{cover}" if cover else "",
+            "similarity": m.get("similarity", 0.0)
+        })
+
     return {"matches": resp}
 
 # ======== 5. SEARCH RECOMMENDATION ENDPOINT ========
