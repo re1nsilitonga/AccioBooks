@@ -3,7 +3,13 @@ import Navbar from "../components/Navbar";
 import BookCard from "../components/BookCard";
 import Layout from "../components/Layout";
 import type { Book, SearchMode } from "../types";
-import { getBooks, searchBooks, searchByImage, fetchBooks } from "../data/api";
+import {
+  getBooks,
+  searchBooks,
+  searchByImage,
+  fetchBooks,
+  searchByDocument,
+} from "../data/api";
 import { ChevronLeft, ChevronRight, ArrowLeft, X } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 
@@ -57,6 +63,8 @@ const Home: React.FC = () => {
       let results: Book[] = [];
       if (mode === "image") {
         results = await searchByImage(query as File);
+      } else if (mode === "document") {
+        results = await searchByDocument(query as File);
       } else if (
         (mode === "title" || mode === "topic") &&
         typeof query === "string"

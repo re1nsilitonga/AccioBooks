@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -283,6 +284,25 @@ func min(a, b int) int {
 }
 
 func main() {
+	// Subcommand: search-file <txtPath> [k]
+	if len(os.Args) > 1 && os.Args[1] == "search-file" {
+		if len(os.Args) < 3 {
+			fmt.Println(`{"matches":[],"error":"usage: search-file <path> [k]"}`)
+			return
+		}
+		txtPath := os.Args[2]
+		k := 5
+		if len(os.Args) >= 4 {
+			if vv, err := strconv.Atoi(os.Args[3]); err == nil && vv > 0 {
+				k = vv
+			}
+		}
+		if err := runSearchFile(txtPath, k); err != nil {
+			fmt.Printf(`{"matches":[],"error":"%s"}`+"\n", escapeJSON(err.Error()))
+		}
+		return
+	}
+
 	// Get executable directory
 	exePath, err := os.Executable()
 	if err != nil {

@@ -21,7 +21,7 @@ def load_lsa_result(preproc_dir):
     with open(preproc_dir / "listKata.npy", "r", encoding="utf-8") as f:
         listKata = [line.strip() for line in f if line.strip()]
 
-    # Load IDF (binary float64 array from Go)
+    # Load IDF (binary float64 array from Go -> vector)
     with open(preproc_dir / "matIDF_database.npy", "rb") as f:
         idf_data = f.read()
         idf_vector = np.frombuffer(idf_data, dtype=np.float64)
@@ -65,6 +65,9 @@ def getQuery(listKata, matIDF_database, U_database, sigma_database) :
     termDokum = LSA.bikinMatriksTermDokumenQuery(arrayOfDokumen, listKata)
 
     matTF = LSA.buatMatriksTF(termDokum)
+    # Ensure IDF is diagonal sparse
+    if isinstance(matIDF_database, np.ndarray):
+        matIDF_database = sc.sparse.diags(matIDF_database.flatten(), format='csc')
     matTF_IDF = matIDF_database @ matTF
 
     D_query = (matTF_IDF.T @ U_database.T) @ LSA.inversSigma(sigma_database)
@@ -140,6 +143,46 @@ def search_title (query : str, preproc_dir: str, k : int = 5):
     #     print(f"Doc {item['id']} → similarity = {item['similarity']:.4f}")
 
     return listKemiripan
+
+def search_uploaded_txt_content(text: str, preproc_dir: str, k: int = 5):
+    """Search most similar books to an uploaded .txt content using LSA projections.
+
+    Pipeline matches Go `lsa.go` preprocessing:
+    - Build query term-document sparse matrix aligned to `listKata`
+    - Compute TF for query
+    - Multiply by IDF diagonal from `matIDF_database.npy`
+    - Project to document space: D_query = (TFIDF^T @ U^T) @ inv(sigma)
+    - Cosine similarity against rows of `D_database`
+    """
+    ids, titles, listKata, idf_vector, U_database, sigma_database, D_database = load_lsa_result(preproc_dir)
+
+    # Build query matrix (M x 1)
+    termDokum_query = LSA.bikinMatriksTermDokumenQuery([text], listKata)
+    # TF (M x 1)
+    matTF_query = LSA.buatMatriksTF(termDokum_query)
+    # IDF diagonal (M x M)
+    idf_diag = sc.sparse.diags(idf_vector.flatten(), format='csc')
+    # TF-IDF (M x 1)
+    matTFIDF_query = idf_diag @ matTF_query
+
+    # Project to LSA doc space: (TFIDF^T @ U) has shape (1 x k)
+    U = np.asarray(U_database)  # (M x k)
+    q_vec = (matTFIDF_query.T @ U)  # -> (1 x k) dense ndarray
+    q_vec = np.asarray(q_vec).ravel()  # (k,)
+
+    # Divide by sigma (avoid building diagonal + inversSigma on 1D)
+    sigma = np.asarray(sigma_database).reshape(-1)
+    sigma_safe = np.where(sigma != 0, sigma, 1e-12)
+    D_query = q_vec / sigma_safe  # (k,)
+
+    # Rank by cosine similarity
+    results = []
+    for i in range(len(D_database)):
+        score = LSA.cosineSimilarity(D_database[i], D_query)
+        results.append({"id": ids[i], "similarity": float(score)})
+
+    results.sort(key=lambda x: x["similarity"], reverse=True)
+    return results[:k]
 # search_query()
 
 # query = input()

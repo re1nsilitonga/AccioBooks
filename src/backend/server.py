@@ -8,6 +8,7 @@ import json
 from src.backend.ImageProcess.image_search import search_image as search_image_func
 from src.backend.TextProcess.text_search import search_title as search_title_func
 from src.backend.TextProcess.text_search import search_query as search_query_func
+from src.backend.TextProcess.text_search import search_uploaded_txt_content as search_uploaded_txt_func
 import shutil
 
 # ======== SETUP FASTAPI ========
@@ -317,3 +318,102 @@ def recommend_books(book_id: int):
         })
     
     return {"recommendations": resp}
+
+# ======== 6. SEARCH BY UPLOADED TXT ========
+@app.post("/api/search-text-file")
+async def search_text_file(file: UploadFile = File(...), k: int = 5):
+    # Accept only .txt
+    filename = file.filename or "uploaded.txt"
+    if not filename.lower().endswith('.txt'):
+        return {"matches": [], "error": "Only .txt files are supported"}
+
+    # Save uploaded file to temp path for Go binary
+    temp_txt = BACKEND_DIR / "uploaded_query.txt"
+    try:
+        content_bytes = await file.read()
+        with open(temp_txt, "wb") as f:
+            f.write(content_bytes)
+    except Exception as e:
+        return {"matches": [], "error": f"Failed to read/write file: {e}"}
+
+    # Prefer Go search (consistent with preprocessing); fallback to Python
+    top_matches = []
+    text_exe = TEXT_PROCESS_DIR / "text_preprocessing.exe"
+    if text_exe.exists():
+        try:
+            # Call: text_preprocessing.exe search-file <path> <k>
+            proc = subprocess.run(
+                [str(text_exe), "search-file", str(temp_txt), str(int(k))],
+                cwd=ROOT_DIR,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            # Parse JSON from stdout
+            output = proc.stdout.strip()
+            data = json.loads(output.splitlines()[-1]) if output else {"matches": []}
+            raw_matches = data.get("matches", [])
+            # Normalize types
+            for m in raw_matches:
+                try:
+                    sim = float(m.get("similarity", 0.0))
+                    mid = str(m.get("id", ""))
+                    top_matches.append({"id": mid, "similarity": sim})
+                except Exception:
+                    continue
+        except Exception as e:
+            print(f"[WARN] Go text search failed: {e}. Trying to rebuild...")
+            # Try to rebuild the Go binary once
+            go_cmd = shutil.which("go") or "C:/Program Files/Go/bin/go.exe"
+            try:
+                subprocess.run([go_cmd, "build", "-o", "text_preprocessing.exe"], cwd=TEXT_PROCESS_DIR, check=True)
+                proc = subprocess.run(
+                    [str(text_exe), "search-file", str(temp_txt), str(int(k))],
+                    cwd=ROOT_DIR,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                output = proc.stdout.strip()
+                data = json.loads(output.splitlines()[-1]) if output else {"matches": []}
+                raw_matches = data.get("matches", [])
+                for m in raw_matches:
+                    try:
+                        sim = float(m.get("similarity", 0.0))
+                        mid = str(m.get("id", ""))
+                        top_matches.append({"id": mid, "similarity": sim})
+                    except Exception:
+                        continue
+            except Exception as ee:
+                print(f"[WARN] Go rebuild/search failed: {ee}. Falling back to Python.")
+    if not top_matches:
+        try:
+            # Fallback Python implementation
+            text = content_bytes.decode("utf-8", errors="ignore")
+            top_matches = search_uploaded_txt_func(text=text, preproc_dir=str(DATA_DIR / "preproc"), k=k)
+        except Exception as e:
+            print(f"Error during uploaded text search (py): {e}")
+            top_matches = []
+
+    # Map to book metadata
+    books_file = DATA_DIR / "books.json"
+    books_meta = {}
+    if books_file.exists():
+        with open(books_file, "r", encoding="utf-8") as f:
+            books_meta = json.load(f)
+
+    resp = []
+    for m in top_matches:
+        bid = str(m["id"])
+        meta = books_meta.get(bid, {})
+        cover = meta.get("cover", "")
+        resp.append({
+            "id": int(bid) if bid.isdigit() else bid,
+            "title": meta.get("title", ""),
+            "author": meta.get("author", ""),
+            "synopsis": meta.get("synopsis", ""),
+            "cover_image": f"http://localhost:8000/static/{cover}" if cover else "",
+            "similarity": m.get("similarity", 0.0)
+        })
+
+    return {"matches": resp}
