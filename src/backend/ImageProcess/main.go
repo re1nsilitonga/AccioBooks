@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"time"
 
 	"gonum.org/v1/gonum/mat"
@@ -171,7 +172,7 @@ func Preprocessing(jsonPath, coversPath, savePath string, k int) error {
 	start = time.Now()
 	numWorkers := runtime.NumCPU()
 	fmt.Printf("Menggunakan %d CPU cores untuk paralelisasi\n", numWorkers)
-	
+
 	ids, vectors, err := MatriksKolom(items, numWorkers)
 	if err != nil {
 		return fmt.Errorf("gagal membuat matriks: %w", err)
@@ -211,12 +212,31 @@ func min(a, b int) int {
 }
 
 func main() {
+	// Subcommand: search-image <queryImagePath> [k]
+	if len(os.Args) > 1 && os.Args[1] == "search-image" {
+		if len(os.Args) < 3 {
+			fmt.Println(`{"matches":[],"error":"usage: search-image <path> [k]"}`)
+			return
+		}
+		queryPath := os.Args[2]
+		k := 5
+		if len(os.Args) >= 4 {
+			if vv, err := strconv.Atoi(os.Args[3]); err == nil && vv > 0 {
+				k = vv
+			}
+		}
+		if err := RunImageSearch(queryPath, k); err != nil {
+			fmt.Printf(`{"matches":[],"error":"%s"}`+"\n", err.Error())
+		}
+		return
+	}
+
 	baseDir := filepath.Join("..", "..", "..")
 	jsonPath := filepath.Join(baseDir, "data", "books.json")
 	coversPath := filepath.Join(baseDir, "data", "covers")
 	savePath := filepath.Join(baseDir, "data", "preproc")
 
-	// Preprocessing only (search mode removed - use Python instead)
+	// Preprocessing only
 	k := 50
 	if err := Preprocessing(jsonPath, coversPath, savePath, k); err != nil {
 		fmt.Fprintf(os.Stderr, "ERROR: %v\n", err)

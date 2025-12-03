@@ -135,7 +135,7 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 	}
 
 	fmt.Printf("   Vocabulary: %d unique terms (before filtering)\\n", len(termList))
-	
+
 	// Moderate Filter: balance quality and performance
 	fmt.Println("   Filtering vocabulary...")
 	termDocCount := make(map[string]int)
@@ -148,13 +148,13 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 			}
 		}
 	}
-	
-	minDocs := 3   // Keep terms in at least 3 docs (was 5)
-	maxDocs := int(float64(len(docs)) * 0.8)  // Keep more common terms (was 0.5)
-	
+
+	minDocs := 3                             // Keep terms in at least 3 docs (was 5)
+	maxDocs := int(float64(len(docs)) * 0.8) // Keep more common terms (was 0.5)
+
 	// Limit max vocabulary size for performance
-	maxVocabSize := 15000  // Increased from 10000 to include more terms
-	
+	maxVocabSize := 15000 // Increased from 10000 to include more terms
+
 	// Collect valid terms with their counts
 	type termCount struct {
 		term  string
@@ -167,7 +167,7 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 			validTerms = append(validTerms, termCount{term, count})
 		}
 	}
-	
+
 	// Sort by document frequency (descending) and take top N
 	for i := 0; i < len(validTerms); i++ {
 		for j := i + 1; j < len(validTerms); j++ {
@@ -176,22 +176,22 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 			}
 		}
 	}
-	
+
 	// Keep only top maxVocabSize terms
 	if len(validTerms) > maxVocabSize {
 		validTerms = validTerms[:maxVocabSize]
 	}
-	
+
 	filteredTermList := []string{}
 	filteredTermIndex := make(map[string]int)
 	for _, tc := range validTerms {
 		filteredTermIndex[tc.term] = len(filteredTermList)
 		filteredTermList = append(filteredTermList, tc.term)
 	}
-	
+
 	termList = filteredTermList
 	termIndex = filteredTermIndex
-	
+
 	fmt.Printf("   Vocabulary: %d unique terms (after filtering)\\n", len(termList))
 	fmt.Println("   Building sparse matrix...")
 
@@ -284,6 +284,63 @@ func min(a, b int) int {
 }
 
 func main() {
+	// Subcommand: search-title <query> [k]
+	if len(os.Args) > 1 && os.Args[1] == "search-title" {
+		if len(os.Args) < 3 {
+			fmt.Println(`{"matches":[],"error":"usage: search-title <query> [k]"}`)
+			return
+		}
+		query := os.Args[2]
+		k := 5
+		if len(os.Args) >= 4 {
+			if vv, err := strconv.Atoi(os.Args[3]); err == nil && vv > 0 {
+				k = vv
+			}
+		}
+		if err := RunSearchTitle(query, k); err != nil {
+			fmt.Printf(`{"matches":[],"error":"%s"}`+"\n", escapeJSON(err.Error()))
+		}
+		return
+	}
+
+	// Subcommand: search-topic <query> [k]
+	if len(os.Args) > 1 && os.Args[1] == "search-topic" {
+		if len(os.Args) < 3 {
+			fmt.Println(`{"matches":[],"error":"usage: search-topic <query> [k]"}`)
+			return
+		}
+		query := os.Args[2]
+		k := 5
+		if len(os.Args) >= 4 {
+			if vv, err := strconv.Atoi(os.Args[3]); err == nil && vv > 0 {
+				k = vv
+			}
+		}
+		if err := RunSearchTopic(query, k); err != nil {
+			fmt.Printf(`{"matches":[],"error":"%s"}`+"\n", escapeJSON(err.Error()))
+		}
+		return
+	}
+
+	// Subcommand: search-query <bookID> [k]
+	if len(os.Args) > 1 && os.Args[1] == "search-query" {
+		if len(os.Args) < 3 {
+			fmt.Println(`{"matches":[],"error":"usage: search-query <bookID> [k]"}`)
+			return
+		}
+		bookID := os.Args[2]
+		k := 5
+		if len(os.Args) >= 4 {
+			if vv, err := strconv.Atoi(os.Args[3]); err == nil && vv > 0 {
+				k = vv
+			}
+		}
+		if err := RunSearchQuery(bookID, k); err != nil {
+			fmt.Printf(`{"matches":[],"error":"%s"}`+"\n", escapeJSON(err.Error()))
+		}
+		return
+	}
+
 	// Subcommand: search-file <txtPath> [k]
 	if len(os.Args) > 1 && os.Args[1] == "search-file" {
 		if len(os.Args) < 3 {
@@ -309,11 +366,11 @@ func main() {
 		panic(err)
 	}
 	exeDir := filepath.Dir(exePath)
-	
+
 	// Base directory is 3 levels up from executable (src/backend/TextProcess -> root)
 	baseDir := filepath.Join(exeDir, "..", "..", "..")
 	baseDir, _ = filepath.Abs(baseDir)
-	
+
 	booksJSON := filepath.Join(baseDir, "data", "books.json")
 	txtDir := filepath.Join(baseDir, "data", "txt")
 	outputDir := filepath.Join(baseDir, "data", "preproc")
@@ -393,7 +450,7 @@ func main() {
 
 	// SVD
 	fmt.Println("\n[STEP 5] Computing LSA (SVD)...")
-	k := 30  // Balanced for quality and speed
+	k := 30 // Balanced for quality and speed
 	if k > D {
 		k = D
 	}
