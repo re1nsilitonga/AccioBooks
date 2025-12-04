@@ -10,18 +10,27 @@ const BookCard: React.FC<BookCardProps> = ({ book }) => {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-brand-surface rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col h-full border border-transparent dark:border-white/5 group">
-      <div className="relative h-72 overflow-hidden bg-gray-200 dark:bg-black/20">
+    <div
+      className="
+                  bg-brand-surface rounded-xl shadow-md 
+                  overflow-hidden flex flex-col h-full 
+                  transition-all duration-500 group
+                  hover:shadow-2xl hover:-translate-y-2
+                "
+    >
+      <div className="relative h-72 overflow-hidden">
         <img
           src={book.cover_image}
           alt={book.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
-        {book.similarity !== undefined && (
-          <div className="absolute top-2 right-2 bg-brand-gold text-white text-xs font-bold px-2 py-1 rounded shadow-md">
-            {(book.similarity * 100).toFixed(1)}% Match
-          </div>
-        )}
+        <div
+          className="
+                      absolute inset-0 bg-gradient-to-t 
+                      from-black/60 to-transparent opacity-0 
+                      group-hover:opacity-100 transition-opacity duration-500
+                    "
+        ></div>
       </div>
 
       <div className="p-5 flex flex-col flex-1">
