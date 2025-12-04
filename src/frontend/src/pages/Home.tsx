@@ -26,6 +26,7 @@ const Home: React.FC = () => {
   const [totalPages, setTotalPages] = useState(10);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [searchTime, setSearchTime] = useState<number>(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -65,6 +66,7 @@ const Home: React.FC = () => {
     setLoading(true);
     setCurrentPage(1);
     setIsSearchActive(true);
+    const startTime = performance.now();
     try {
       let results: Book[] = [];
       if (mode === "image") {
@@ -78,6 +80,8 @@ const Home: React.FC = () => {
         results = await searchBooks(query, mode);
       setBooks(results);
       setTotalPages(1);
+      const endTime = performance.now();
+      setSearchTime((endTime - startTime) / 1000);
     } catch (error) {
       console.error(error);
     } finally {
@@ -224,7 +228,7 @@ const Home: React.FC = () => {
                   Search Results
                 </h2>
                 <p className="text-gray-500 dark:text-brand-dark/70 text-sm">
-                  Showing results based on your query
+                  Search completed in {searchTime.toFixed(2)} seconds.
                 </p>
               </div>
               <button
