@@ -4,9 +4,13 @@ import { useNavigate } from "react-router-dom";
 
 interface BookCardProps {
   book: Book;
+  showSimilarity?: boolean;
 }
 
-const BookCard: React.FC<BookCardProps> = ({ book }) => {
+const BookCard: React.FC<BookCardProps> = ({
+  book,
+  showSimilarity = false,
+}) => {
   const navigate = useNavigate();
 
   return (
@@ -24,6 +28,11 @@ const BookCard: React.FC<BookCardProps> = ({ book }) => {
           alt={book.title}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
+        {showSimilarity && book.similarity !== undefined && (
+          <div className="absolute top-2 right-2 bg-brand-red text-white px-3 py-1 rounded-full text-sm font-bold shadow-lg">
+            {(book.similarity * 100).toFixed(0)}%
+          </div>
+        )}
         <div
           className="
                       absolute inset-0 bg-gradient-to-t 

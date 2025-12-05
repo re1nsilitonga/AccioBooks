@@ -92,7 +92,7 @@ func RandomizedLSA(tfidf map[int]map[int]float64, M, D, k int) (*mat.Dense, []fl
 	if l > 100 {  // Cap for performance
 		l = 100
 	}
-	q := 1  // Single power iteration (faster)
+	q := 2  // Two power iterations for better accuracy
 	
 	fmt.Printf("   k=%d, l=%d (oversampling), q=%d (power iter)\\n", k, l, q)
 	

@@ -149,11 +149,11 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 		}
 	}
 
-	minDocs := 3                             // Keep terms in at least 3 docs (was 5)
-	maxDocs := int(float64(len(docs)) * 0.8) // Keep more common terms (was 0.5)
+	minDocs := 2                              // Keep terms in at least 2 docs for quality
+	maxDocs := int(float64(len(docs)) * 0.70) // Remove very common terms (top 70%)
 
 	// Limit max vocabulary size for performance
-	maxVocabSize := 15000 // Increased from 10000 to include more terms
+	maxVocabSize := 30000 // Balanced vocabulary for cross-era philosophical matching
 
 	// Collect valid terms with their counts
 	type termCount struct {
@@ -450,7 +450,7 @@ func main() {
 
 	// SVD
 	fmt.Println("\n[STEP 5] Computing LSA (SVD)...")
-	k := 30 // Balanced for quality and speed
+	k := 150 // Optimal dimensions for semantic matching
 	if k > D {
 		k = D
 	}

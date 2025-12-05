@@ -7,7 +7,6 @@ import BookCard from "../components/BookCard";
 import Layout from "../components/Layout";
 import useDarkMode from "../hooks/useDarkMode";
 
-
 const Detail: React.FC = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -30,7 +29,6 @@ const Detail: React.FC = () => {
         console.error(e);
         setRecommendations([]);
       }
-      
     };
     load();
   }, [id]);
@@ -120,13 +118,13 @@ const Detail: React.FC = () => {
                 <BookCard key={rec.id} book={rec} />
               ))}
             </div> */}
-            <div className="grid grid-flow-col auto-cols-max overflow-x-auto gap-8 pb-4 custom-scrollbar"> 
-            {recommendations.map((rec) => (
-              <div key={rec.id} className="w-52"> 
-                  <BookCard book={rec} />
-              </div>
-            ))}
-          </div>
+            <div className="grid grid-flow-col auto-cols-max overflow-x-auto gap-8 pb-4 custom-scrollbar">
+              {recommendations.map((rec) => (
+                <div key={rec.id} className="w-52">
+                  <BookCard book={rec} showSimilarity={true} />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
