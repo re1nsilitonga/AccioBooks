@@ -27,6 +27,7 @@ const Home: React.FC = () => {
   const [totalPages, setTotalPages] = useState(10);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [searchTime, setSearchTime] = useState<number | null>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -49,17 +50,14 @@ const Home: React.FC = () => {
   const loadBooks = async (page: number) => {
     setLoading(true);
     try {
-      // Prefer API that returns pagination metadata
       const pageSize = 20;
       try {
         const { books: data, total } = await fetchBooksPage(page, pageSize);
         setBooks(data);
         setTotalPages(Math.max(1, Math.ceil(total / pageSize)));
       } catch {
-        // Fallback: legacy call without total metadata
         const data = await fetchBooks(page, pageSize);
         setBooks(data);
-        // If total unknown, keep current totalPages or set minimal 1
         setTotalPages((prev) => (prev && prev > 0 ? prev : 1));
       }
     } catch (error) {
@@ -73,6 +71,7 @@ const Home: React.FC = () => {
     setLoading(true);
     setCurrentPage(1);
     setIsSearchActive(true);
+    const startTime = performance.now();
     try {
       let results: Book[] = [];
       if (mode === "image") {
@@ -84,15 +83,15 @@ const Home: React.FC = () => {
         typeof query === "string"
       )
         results = await searchBooks(query, mode);
-      
-      // Store all results for client-side paging
       setAllSearchResults(results);
-      
-      // Show first page (20 items)
+
       const pageSize = 20;
       const firstPageResults = results.slice(0, pageSize);
       setBooks(firstPageResults);
       setTotalPages(Math.max(1, Math.ceil(results.length / pageSize)));
+
+      const endTime = performance.now();
+      setSearchTime((endTime - startTime) / 1000);
     } catch (error) {
       console.error(error);
     } finally {
@@ -103,6 +102,7 @@ const Home: React.FC = () => {
   const handleBackToHome = () => {
     setIsSearchActive(false);
     setCurrentPage(1);
+    setSearchTime(null);
   };
 
   const pageNumbers = useMemo(() => {
@@ -184,7 +184,6 @@ const Home: React.FC = () => {
       {!isSearchActive && (
         <div
           ref={targetRef}
-          // Menggunakan bg-brand-cream agar sewarna dengan body
           className="w-full bg-brand-cream overflow-hidden relative pt-16 pb-32 transition-colors duration-300"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center">
@@ -229,7 +228,6 @@ const Home: React.FC = () => {
       )}
 
       {/* --- MAIN CONTENT --- */}
-      {/* Menggunakan bg-brand-cream juga agar menyatu */}
       <div className="w-full bg-brand-cream transition-colors duration-300">
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 w-full pt-10">
           {isSearchActive && (
@@ -238,6 +236,11 @@ const Home: React.FC = () => {
                 <h2 className="text-2xl font-bold text-brand-red font-serif">
                   Search Results
                 </h2>
+                {searchTime !== null && (
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    Search completed in {searchTime.toFixed(2)} seconds
+                  </p>
+                )}
               </div>
               <button
                 onClick={handleBackToHome}
@@ -289,29 +292,25 @@ const Home: React.FC = () => {
             </>
           )}
 
-          {!loading &&
-            books.length > 0 &&
-            totalPages > 1 && (
-              <div className="flex justify-center items-center mt-16 gap-2">
-                <button
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.max(1, prev - 1))
-                  }
-                  disabled={currentPage === 1}
-                  className="w-10 h-10 flex items-center justify-center bg-brand-surface border border-gray-300 dark:border-white/10 rounded-lg text-gray-600 dark:text-brand-dark hover:bg-gray-50 dark:hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronLeft size={20} />
-                </button>
-                {pageNumbers.map((pageNumber, index) => (
-                  <React.Fragment key={index}>
-                    {pageNumber === "..." ? (
-                      <span className="w-10 h-10 flex items-center justify-center text-gray-600 dark:text-brand-dark">
-                        ...
-                      </span>
-                    ) : (
-                      <button
-                        onClick={() => setCurrentPage(pageNumber as number)}
-                        className={`
+          {!loading && books.length > 0 && totalPages > 1 && (
+            <div className="flex justify-center items-center mt-16 gap-2">
+              <button
+                onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                disabled={currentPage === 1}
+                className="w-10 h-10 flex items-center justify-center bg-brand-surface border border-gray-300 dark:border-white/10 rounded-lg text-gray-600 dark:text-brand-dark hover:bg-gray-50 dark:hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft size={20} />
+              </button>
+              {pageNumbers.map((pageNumber, index) => (
+                <React.Fragment key={index}>
+                  {pageNumber === "..." ? (
+                    <span className="w-10 h-10 flex items-center justify-center text-gray-600 dark:text-brand-dark">
+                      ...
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => setCurrentPage(pageNumber as number)}
+                      className={`
                       w-10 h-10 flex items-center justify-center rounded-lg text-lg font-semibold transition-colors
                       ${
                         currentPage === pageNumber
@@ -319,23 +318,23 @@ const Home: React.FC = () => {
                           : "bg-brand-surface text-gray-700 dark:text-brand-dark hover:bg-gray-100 dark:hover:bg-white/5 border border-gray-300 dark:border-white/10"
                       }
                     `}
-                      >
-                        {pageNumber}
-                      </button>
-                    )}
-                  </React.Fragment>
-                ))}
-                <button
-                  onClick={() =>
-                    setCurrentPage((prev) => Math.min(totalPages, prev + 1))
-                  }
-                  disabled={currentPage === totalPages}
-                  className="w-10 h-10 flex items-center justify-center bg-brand-surface border border-gray-300 dark:border-white/10 rounded-lg text-gray-600 dark:text-brand-dark hover:bg-gray-50 dark:hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  <ChevronRight size={20} />
-                </button>
-              </div>
-            )}
+                    >
+                      {pageNumber}
+                    </button>
+                  )}
+                </React.Fragment>
+              ))}
+              <button
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                }
+                disabled={currentPage === totalPages}
+                className="w-10 h-10 flex items-center justify-center bg-brand-surface border border-gray-300 dark:border-white/10 rounded-lg text-gray-600 dark:text-brand-dark hover:bg-gray-50 dark:hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          )}
         </main>
       </div>
     </Layout>
