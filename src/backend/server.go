@@ -864,7 +864,7 @@ func main() {
 	router.POST("/api/search-text-file", searchTextFile)
 	router.StaticFS("/static", gin.Dir(DATA_DIR, false))
 
-	// Start server
-	log.Println("Starting server on http://127.0.0.1:8000")
-	router.Run("127.0.0.1:8000")
+	// Start server (bind to 0.0.0.0 for Docker/container access)
+	log.Println("Starting server on http://0.0.0.0:8000")
+	router.Run("0.0.0.0:8000")
 }

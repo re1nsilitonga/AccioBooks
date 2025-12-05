@@ -1,0 +1,35 @@
+services:
+  backend:
+    build:
+      context: ./src/backend
+      dockerfile: Dockerfile
+    container_name: algeo2-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount data directory for books, covers, and preprocessing files
+      # Server resolves ROOT_DIR as / when running from /app, so mount to /data
+      - ./data:/data
+    environment:
+      - GIN_MODE=release
+      - SKIP_BUILD=1
+    restart: unless-stopped
+    networks:
+      - algeo2-network
+
+  frontend:
+    build:
+      context: ./src/frontend
+      dockerfile: Dockerfile
+    container_name: algeo2-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - algeo2-network
+
+networks:
+  algeo2-network:
+    driver: bridge
