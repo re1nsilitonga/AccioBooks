@@ -21,12 +21,12 @@ const heroBooks = [
 
 const Home: React.FC = () => {
   const [books, setBooks] = useState<Book[]>([]);
+  const [allSearchResults, setAllSearchResults] = useState<Book[]>([]);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(10);
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [searchTime, setSearchTime] = useState<number>(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -37,6 +37,13 @@ const Home: React.FC = () => {
 
   useEffect(() => {
     if (!isSearchActive) loadBooks(currentPage);
+    else if (isSearchActive && allSearchResults.length > 0) {
+      // Handle pagination for search results
+      const pageSize = 20;
+      const start = (currentPage - 1) * pageSize;
+      const end = start + pageSize;
+      setBooks(allSearchResults.slice(start, end));
+    }
   }, [currentPage, isSearchActive]);
 
   const loadBooks = async (page: number) => {
@@ -66,7 +73,6 @@ const Home: React.FC = () => {
     setLoading(true);
     setCurrentPage(1);
     setIsSearchActive(true);
-    const startTime = performance.now();
     try {
       let results: Book[] = [];
       if (mode === "image") {
@@ -78,10 +84,15 @@ const Home: React.FC = () => {
         typeof query === "string"
       )
         results = await searchBooks(query, mode);
-      setBooks(results);
-      setTotalPages(1);
-      const endTime = performance.now();
-      setSearchTime((endTime - startTime) / 1000);
+      
+      // Store all results for client-side paging
+      setAllSearchResults(results);
+      
+      // Show first page (20 items)
+      const pageSize = 20;
+      const firstPageResults = results.slice(0, pageSize);
+      setBooks(firstPageResults);
+      setTotalPages(Math.max(1, Math.ceil(results.length / pageSize)));
     } catch (error) {
       console.error(error);
     } finally {
@@ -227,9 +238,6 @@ const Home: React.FC = () => {
                 <h2 className="text-2xl font-bold text-brand-red font-serif">
                   Search Results
                 </h2>
-                <p className="text-gray-500 dark:text-brand-dark/70 text-sm">
-                  Search completed in {searchTime.toFixed(2)} seconds.
-                </p>
               </div>
               <button
                 onClick={handleBackToHome}
@@ -283,8 +291,7 @@ const Home: React.FC = () => {
 
           {!loading &&
             books.length > 0 &&
-            totalPages > 1 &&
-            !isSearchActive && (
+            totalPages > 1 && (
               <div className="flex justify-center items-center mt-16 gap-2">
                 <button
                   onClick={() =>

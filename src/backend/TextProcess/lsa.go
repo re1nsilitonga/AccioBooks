@@ -17,14 +17,14 @@ func ModifiedGramSchmidt(A *mat.Dense) (*mat.Dense, *mat.Dense) {
 	R := mat.NewDense(n, n, nil)
 
 	for j := 0; j < n; j++ {
-		// Hitung norma kolom j
+		// Hitung panjang (norma) kolom j
 		colJ := mat.Col(nil, j, Q)
 		norm := normVector(colJ)
 		R.Set(j, j, norm)
 
 		// Cek singularitas
 		if norm < 1e-15 {
-			// Set sisa kolom Q dan R ke nol
+			// Ubha sisa kolom Q dan R jadi nol
 			for jj := j; jj < n; jj++ {
 				for i := 0; i < m; i++ {
 					Q.Set(i, jj, 0)
@@ -36,16 +36,16 @@ func ModifiedGramSchmidt(A *mat.Dense) (*mat.Dense, *mat.Dense) {
 			break
 		}
 
-		// Normalisasi kolom j
+		// Normalisasi kolom j nya
 		for i := 0; i < m; i++ {
 			Q.Set(i, j, Q.At(i, j)/norm)
 		}
 
-		// Orthogonalisasi sisa kolom
+		// terus orthogonalisasi sisa kolom
 		for i := j + 1; i < n; i++ {
 			colJNorm := mat.Col(nil, j, Q)
 			colI := mat.Col(nil, i, Q)
-			
+
 			// Hitung proyeksi
 			proj := dotProduct(colJNorm, colI)
 			R.Set(j, i, proj)
@@ -76,37 +76,35 @@ func dotProduct(a, b []float64) float64 {
 	return sum
 }
 
-// RandomizedLSA performs LSA using randomized algorithm (like PCA in ImageProcess)
-// Returns U (M x k), sigma (k), V (D x k)
 func RandomizedLSA(tfidf map[int]map[int]float64, M, D, k int) (*mat.Dense, []float64, *mat.Dense) {
 	fmt.Println("   Randomized LSA algorithm...")
-	
+
 	numWorkers := runtime.NumCPU()
 	var wg sync.WaitGroup
-	
+
 	// Hyperparameters (balanced for quality and speed)
-	l := k + 10  // Moderate oversampling
+	l := k + 20 // Moderate oversampling
 	if l > D {
 		l = D
 	}
-	if l > 100 {  // Cap for performance
+	if l > 100 { // Cap for performance
 		l = 100
 	}
 	q := 2  // Two power iterations for better accuracy
 	
 	fmt.Printf("   k=%d, l=%d (oversampling), q=%d (power iter)\\n", k, l, q)
-	
-	// 1. Generate random matrix Omega (D x l)
+
+	// 1. Bikin matriks random dulu
 	OmegaData := make([]float64, D*l)
 	for i := range OmegaData {
 		OmegaData[i] = rand.NormFloat64()
 	}
 	Omega := mat.NewDense(D, l, OmegaData)
-	
-	// 2. Y = A * Omega (M x l) where A is TF-IDF matrix (M x D)
-	fmt.Println("   Computing Y = A * Omega...")
+
+	// 2. Y = A * Omega (ukurannya M x l). A itu TF-IDF matrix (M x D)
+	fmt.Println("   Menghitung Y = A * Omega...")
 	Y := mat.NewDense(M, l, nil)
-	
+
 	chunkSize := (M + numWorkers - 1) / numWorkers
 	for w := 0; w < numWorkers; w++ {
 		start := w * chunkSize
@@ -114,7 +112,7 @@ func RandomizedLSA(tfidf map[int]map[int]float64, M, D, k int) (*mat.Dense, []fl
 		if end > M {
 			end = M
 		}
-		
+
 		wg.Add(1)
 		go func(s, e int) {
 			defer wg.Done()
@@ -132,12 +130,12 @@ func RandomizedLSA(tfidf map[int]map[int]float64, M, D, k int) (*mat.Dense, []fl
 		}(start, end)
 	}
 	wg.Wait()
-	
+
 	// 3. Power iterations: Y = (A * A^T)^q * Y
 	for t := 0; t < q; t++ {
 		fmt.Printf("   Power iteration %d/%d...\\n", t+1, q)
-		
-		// tmp = A^T * Y (D x l)
+
+		// tmp = A^T @ Y
 		tmp := mat.NewDense(D, l, nil)
 		for w := 0; w < numWorkers; w++ {
 			start := w * chunkSize
@@ -145,7 +143,7 @@ func RandomizedLSA(tfidf map[int]map[int]float64, M, D, k int) (*mat.Dense, []fl
 			if end > D {
 				end = D
 			}
-			
+
 			wg.Add(1)
 			go func(s, e int) {
 				defer wg.Done()
@@ -164,8 +162,8 @@ func RandomizedLSA(tfidf map[int]map[int]float64, M, D, k int) (*mat.Dense, []fl
 			}(start, end)
 		}
 		wg.Wait()
-		
-		// Y = A * tmp (M x l)
+
+		// Y = A @ tmp (M x l)
 		Y = mat.NewDense(M, l, nil)
 		chunkSize2 := (M + numWorkers - 1) / numWorkers
 		for w := 0; w < numWorkers; w++ {
@@ -174,7 +172,7 @@ func RandomizedLSA(tfidf map[int]map[int]float64, M, D, k int) (*mat.Dense, []fl
 			if end > M {
 				end = M
 			}
-			
+
 			wg.Add(1)
 			go func(s, e int) {
 				defer wg.Done()
@@ -193,22 +191,22 @@ func RandomizedLSA(tfidf map[int]map[int]float64, M, D, k int) (*mat.Dense, []fl
 		}
 		wg.Wait()
 	}
-	
-	// 4. QR decomposition: Q, R = qr(Y)
+
+	// 4. Dekomposisi QR pake GramSchmidt: Q, R = qr(Y)
 	fmt.Println("   QR decomposition...")
 	Q, _ := ModifiedGramSchmidt(Y)
-	
+
 	// 5. B = Q^T * A (l x D)
 	fmt.Println("   Computing B = Q^T * A...")
 	B := mat.NewDense(l, D, nil)
-	
+
 	for w := 0; w < numWorkers; w++ {
 		start := w * chunkSize
 		end := start + chunkSize
 		if end > l {
 			end = l
 		}
-		
+
 		wg.Add(1)
 		go func(s, e int) {
 			defer wg.Done()
@@ -226,41 +224,41 @@ func RandomizedLSA(tfidf map[int]map[int]float64, M, D, k int) (*mat.Dense, []fl
 		}(start, end)
 	}
 	wg.Wait()
-	
+
 	// 6. BB^T (l x l)
 	fmt.Println("   Computing BB^T...")
 	var BBt mat.Dense
 	BBt.Mul(B, B.T())
-	
-	// 7. Power iteration on BB^T to get top-k eigenvectors
+
+	// 7. Dapetin top-k eigenvectors
 	fmt.Println("   Power iteration for eigenvectors...")
 	WInit := mat.NewDense(l, k, nil)
 	for i := 0; i < l*k; i++ {
 		WInit.Set(i/k, i%k, rand.Float64())
 	}
 	W, _ := ModifiedGramSchmidt(WInit)
-	
-	for t := 0; t < 10; t++ {  // Reduced iterations for speed
+
+	for t := 0; t < 10; t++ {
 		var Z mat.Dense
 		Z.Mul(&BBt, W)
 		W, _ = ModifiedGramSchmidt(&Z)
 	}
-	
-	// 8. Compute approximate eigenvalues
+
+	// 8. Hitung nilai eigennya
 	var T mat.Dense
 	var tmp2 mat.Dense
 	tmp2.Mul(&BBt, W)
 	T.Mul(W.T(), &tmp2)
-	
+
 	sigma := make([]float64, k)
 	for i := 0; i < k; i++ {
 		v := T.At(i, i)
 		if v < 1e-12 {
 			v = 1e-12
 		}
-		sigma[i] = math.Sqrt(v)  // Singular values = sqrt(eigenvalues)
+		sigma[i] = math.Sqrt(v)
 	}
-	
+
 	// 9. Uk = Q * W
 	fmt.Println("   Computing U...")
 	UData := make([]float64, M*k)
@@ -273,7 +271,7 @@ func RandomizedLSA(tfidf map[int]map[int]float64, M, D, k int) (*mat.Dense, []fl
 			}
 			UData[row*k+i] = sum
 		}
-		// Normalize
+		// Normalisasi
 		ns := 0.0
 		for row := 0; row < M; row++ {
 			ns += UData[row*k+i] * UData[row*k+i]
@@ -286,18 +284,18 @@ func RandomizedLSA(tfidf map[int]map[int]float64, M, D, k int) (*mat.Dense, []fl
 		}
 	}
 	U := mat.NewDense(M, k, UData)
-	
-	// 10. V from B and sigma: V = B^T * W * diag(1/sigma)
+
+	// 10. V = B^T * W * diag(1/sigma)
 	fmt.Println("   Computing V...")
 	V := mat.NewDense(D, k, nil)
-	
+
 	for w := 0; w < numWorkers; w++ {
 		start := w * chunkSize
 		end := start + chunkSize
 		if end > D {
 			end = D
 		}
-		
+
 		wg.Add(1)
 		go func(s, e int) {
 			defer wg.Done()
@@ -315,8 +313,8 @@ func RandomizedLSA(tfidf map[int]map[int]float64, M, D, k int) (*mat.Dense, []fl
 		}(start, end)
 	}
 	wg.Wait()
-	
+
 	fmt.Printf("   LSA complete: U=%dx%d, sigma=%d, V=%dx%d\\n", M, k, k, D, k)
-	
+
 	return U, sigma, V
 }

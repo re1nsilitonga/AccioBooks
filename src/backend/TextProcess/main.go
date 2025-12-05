@@ -53,7 +53,7 @@ type BookMeta struct {
 
 // PreprocessText: tokenize, lowercase, remove stopwords, stem
 func PreprocessText(text string) []string {
-	// Convert to lowercase and split by non-alpha
+	// Ubah jadi huruf kecil semua
 	words := strings.FieldsFunc(strings.ToLower(text), func(r rune) bool {
 		return !((r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z'))
 	})
@@ -61,7 +61,7 @@ func PreprocessText(text string) []string {
 	result := make([]string, 0, len(words))
 	for _, word := range words {
 		if len(word) > 1 && !stopwords[word] {
-			// Stem using Snowball
+			// Stem
 			stemmed, err := snowball.Stem(word, "english", true)
 			if err == nil && len(stemmed) > 0 {
 				result = append(result, stemmed)
@@ -71,7 +71,6 @@ func PreprocessText(text string) []string {
 	return result
 }
 
-// BuildTermDocumentMatrix: parallel preprocessing + vocab building
 func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, int, int) {
 	fmt.Printf("   Preprocessing %d dokumen (parallel)...\n", len(docs))
 
@@ -107,7 +106,6 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 		close(results)
 	}()
 
-	// Collect results
 	preprocessed := make([][]string, len(docs))
 	processed := 0
 	for res := range results {
@@ -121,7 +119,6 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 
 	fmt.Println("   Building vocabulary...")
 
-	// Build vocabulary
 	termIndex := make(map[string]int)
 	termList := []string{}
 
@@ -136,7 +133,6 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 
 	fmt.Printf("   Vocabulary: %d unique terms (before filtering)\\n", len(termList))
 
-	// Moderate Filter: balance quality and performance
 	fmt.Println("   Filtering vocabulary...")
 	termDocCount := make(map[string]int)
 	for _, tokens := range preprocessed {
@@ -155,7 +151,6 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 	// Limit max vocabulary size for performance
 	maxVocabSize := 30000 // Balanced vocabulary for cross-era philosophical matching
 
-	// Collect valid terms with their counts
 	type termCount struct {
 		term  string
 		count int
@@ -168,7 +163,6 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 		}
 	}
 
-	// Sort by document frequency (descending) and take top N
 	for i := 0; i < len(validTerms); i++ {
 		for j := i + 1; j < len(validTerms); j++ {
 			if validTerms[j].count > validTerms[i].count {
@@ -177,7 +171,7 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 		}
 	}
 
-	// Keep only top maxVocabSize terms
+	// Cut ukurannya kalo kegedean
 	if len(validTerms) > maxVocabSize {
 		validTerms = validTerms[:maxVocabSize]
 	}
@@ -195,7 +189,7 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 	fmt.Printf("   Vocabulary: %d unique terms (after filtering)\\n", len(termList))
 	fmt.Println("   Building sparse matrix...")
 
-	// Build sparse matrix as map[row]map[col]value
+	// Bikin sparse matrix
 	sparse := make(map[int]map[int]float64)
 
 	for docIdx, tokens := range preprocessed {
@@ -207,7 +201,7 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 		for term, count := range termCount {
 			termIdx, exists := termIndex[term]
 			if !exists {
-				continue // Skip filtered terms
+				continue
 			}
 			if sparse[termIdx] == nil {
 				sparse[termIdx] = make(map[int]float64)
@@ -224,9 +218,7 @@ func BuildTermDocumentMatrix(docs []string) ([]string, map[int]map[int]float64, 
 	return termList, sparse, M, D
 }
 
-// ComputeTF: normalize columns
 func ComputeTF(sparse map[int]map[int]float64, M, D int) map[int]map[int]float64 {
-	// Compute column sums
 	colSums := make([]float64, D)
 	for _, row := range sparse {
 		for col, val := range row {
@@ -234,7 +226,6 @@ func ComputeTF(sparse map[int]map[int]float64, M, D int) map[int]map[int]float64
 		}
 	}
 
-	// Normalize
 	tf := make(map[int]map[int]float64)
 	for row, cols := range sparse {
 		tf[row] = make(map[int]float64)
@@ -248,7 +239,6 @@ func ComputeTF(sparse map[int]map[int]float64, M, D int) map[int]map[int]float64
 	return tf
 }
 
-// ComputeIDF: diagonal matrix
 func ComputeIDF(sparse map[int]map[int]float64, M, D int) []float64 {
 	df := make([]float64, M)
 	for row, cols := range sparse {
@@ -263,7 +253,6 @@ func ComputeIDF(sparse map[int]map[int]float64, M, D int) []float64 {
 	return idf
 }
 
-// ComputeTFIDF: element-wise multiply
 func ComputeTFIDF(tf map[int]map[int]float64, idf []float64, M int) map[int]map[int]float64 {
 	tfidf := make(map[int]map[int]float64)
 	for row, cols := range tf {
@@ -275,7 +264,6 @@ func ComputeTFIDF(tf map[int]map[int]float64, idf []float64, M int) map[int]map[
 	return tfidf
 }
 
-// RandomizedSVD: approximate top-k singular values/vectors
 func min(a, b int) int {
 	if a < b {
 		return a
@@ -360,14 +348,14 @@ func main() {
 		return
 	}
 
-	// Get executable directory
+	// Cari executable directory
 	exePath, err := os.Executable()
 	if err != nil {
 		panic(err)
 	}
 	exeDir := filepath.Dir(exePath)
 
-	// Base directory is 3 levels up from executable (src/backend/TextProcess -> root)
+	// (src/backend/TextProcess -> root)
 	baseDir := filepath.Join(exeDir, "..", "..", "..")
 	baseDir, _ = filepath.Abs(baseDir)
 
@@ -375,7 +363,7 @@ func main() {
 	txtDir := filepath.Join(baseDir, "data", "txt")
 	outputDir := filepath.Join(baseDir, "data", "preproc")
 
-	// Check if files exist
+	// Cek dah ada ato belom
 	requiredFiles := []string{
 		filepath.Join(outputDir, "listKata.npy"),
 		filepath.Join(outputDir, "matIDF_database.npy"),
@@ -438,7 +426,7 @@ func main() {
 
 	fmt.Printf("   Loaded %d documents\n", len(docs))
 
-	// Build term-document matrix
+	// Bikin matriks term-document
 	fmt.Println("\n[STEP 3] Building term-document matrix...")
 	termList, sparse, M, D := BuildTermDocumentMatrix(docs)
 
@@ -457,7 +445,7 @@ func main() {
 	fmt.Printf("   Using k=%d components\n", k)
 	U, sigma, V := RandomizedLSA(tfidf, M, D, k)
 
-	// Compute D = V @ diag(sigma)
+	// D = V @ diag(sigma)
 	fmt.Println("\n[STEP 6] Computing document representations...")
 	D_mat := mat.NewDense(D, k, nil)
 	for i := 0; i < D; i++ {
@@ -466,7 +454,7 @@ func main() {
 		}
 	}
 
-	// Save results
+	// Save
 	fmt.Println("\n[STEP 7] Saving results...")
 	os.MkdirAll(outputDir, 0755)
 
@@ -488,7 +476,7 @@ func main() {
 	fmt.Println("========================================")
 }
 
-// Helper functions to save numpy-compatible files
+// Helper functions buat save
 func SaveNumpyArray(path string, data []string) {
 	f, _ := os.Create(path)
 	defer f.Close()
@@ -514,10 +502,8 @@ func SaveNumpyMatrix(path string, m *mat.Dense) {
 	f, _ := os.Create(path)
 	defer f.Close()
 
-	// Write dimensions as text header
 	fmt.Fprintf(f, "%d %d\n", r, c)
 
-	// Write data as float64 binary
 	for i := 0; i < r; i++ {
 		for j := 0; j < c; j++ {
 			v := m.At(i, j)

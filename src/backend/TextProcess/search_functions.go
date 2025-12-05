@@ -18,7 +18,6 @@ type TextSearchMatch struct {
 	Similarity float64 `json:"similarity"`
 }
 
-// LoadLSAResult loads LSA preprocessing results
 func LoadLSAResult(preproc string) (ids []string, titles []string, listKata []string, idf []float64, U [][]float64, sigma []float64, D [][]float64, err error) {
 	// Load listKata
 	listFile, _ := os.Open(filepath.Join(preproc, "listKata.npy"))
@@ -116,7 +115,6 @@ func LoadLSAResult(preproc string) (ids []string, titles []string, listKata []st
 	return
 }
 
-// CosineSimilarityDouble computes cosine similarity for float64 vectors
 func CosineSimilarityDouble(a, b []float64) float64 {
 	if len(a) != len(b) {
 		return 0
@@ -133,7 +131,6 @@ func CosineSimilarityDouble(a, b []float64) float64 {
 	return dot / (math.Sqrt(na) * math.Sqrt(nb))
 }
 
-// RunSearchTitle performs title search
 func RunSearchTitle(query string, k int) error {
 	exePath, err := os.Executable()
 	if err != nil {
@@ -149,7 +146,6 @@ func RunSearchTitle(query string, k int) error {
 		return err
 	}
 
-	// Simple substring matching on titles
 	type pair struct {
 		idx   int
 		score float64
@@ -164,12 +160,10 @@ func RunSearchTitle(query string, k int) error {
 		}
 	}
 
-	// Sort by score descending
 	sort.Slice(results, func(i, j int) bool {
 		return results[i].score > results[j].score
 	})
 
-	// Output JSON - return ALL results, not limited to k
 	matches := make([]TextSearchMatch, len(results))
 	for i := 0; i < len(results); i++ {
 		idx := results[i].idx
@@ -186,7 +180,6 @@ func RunSearchTitle(query string, k int) error {
 	return enc.Encode(output)
 }
 
-// RunSearchTopic performs topic search using LSA projection
 func RunSearchTopic(query string, k int) error {
 	exePath, err := os.Executable()
 	if err != nil {
@@ -202,16 +195,13 @@ func RunSearchTopic(query string, k int) error {
 		return err
 	}
 
-	// Build term index
 	termIndex := make(map[string]int, len(listKata))
 	for i, t := range listKata {
 		termIndex[t] = i
 	}
 
-	// Tokenize and process query
 	tokens := PreprocessText(query)
 
-	// Build TF vector for query
 	M := len(listKata)
 	counts := make(map[int]float64)
 	var total float64
@@ -222,7 +212,6 @@ func RunSearchTopic(query string, k int) error {
 		}
 	}
 
-	// Build TF-IDF vector
 	qTFIDF := make([]float64, M)
 	if total > 0 {
 		for idx, c := range counts {
@@ -233,7 +222,6 @@ func RunSearchTopic(query string, k int) error {
 		}
 	}
 
-	// Project to LSA space: q^T @ U / sigma
 	kk := len(U[0])
 	qk := make([]float64, kk)
 	for m := 0; m < M; m++ {
@@ -253,7 +241,6 @@ func RunSearchTopic(query string, k int) error {
 		qk[j] /= s
 	}
 
-	// Compute cosine similarity against documents
 	type pair struct {
 		idx   int
 		score float64
@@ -264,7 +251,6 @@ func RunSearchTopic(query string, k int) error {
 		results = append(results, pair{idx: i, score: score})
 	}
 
-	// Sort by score descending
 	sort.Slice(results, func(i, j int) bool {
 		return results[i].score > results[j].score
 	})
@@ -273,7 +259,6 @@ func RunSearchTopic(query string, k int) error {
 		k = len(results)
 	}
 
-	// Output JSON
 	matches := make([]TextSearchMatch, k)
 	for i := 0; i < k; i++ {
 		idx := results[i].idx
@@ -290,7 +275,6 @@ func RunSearchTopic(query string, k int) error {
 	return enc.Encode(output)
 }
 
-// RunSearchQuery performs recommendation search (similar books to given book)
 func RunSearchQuery(bookID string, k int) error {
 	exePath, err := os.Executable()
 	if err != nil {
@@ -306,7 +290,6 @@ func RunSearchQuery(bookID string, k int) error {
 		return err
 	}
 
-	// Find query document by ID
 	query_idx := -1
 	for i, id := range ids {
 		if id == bookID {
@@ -321,10 +304,8 @@ func RunSearchQuery(bookID string, k int) error {
 		return enc.Encode(output)
 	}
 
-	// Get query vector
 	q_vec := D[query_idx]
 
-	// Compute similarities with other documents
 	type pair struct {
 		idx   int
 		score float64
@@ -337,7 +318,6 @@ func RunSearchQuery(bookID string, k int) error {
 		}
 	}
 
-	// Sort by score descending
 	sort.Slice(results, func(i, j int) bool {
 		return results[i].score > results[j].score
 	})
@@ -346,7 +326,6 @@ func RunSearchQuery(bookID string, k int) error {
 		k = len(results)
 	}
 
-	// Output JSON
 	matches := make([]TextSearchMatch, k)
 	for i := 0; i < k; i++ {
 		idx := results[i].idx
