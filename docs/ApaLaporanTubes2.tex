@@ -1,0 +1,562 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[top=2.5cm, bottom=3cm, left=2.5cm, right=2.5cm, headheight=30pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{soul}
+\usepackage{hyperref}
+\usepackage{textcase}
+\usepackage{caption}
+\usepackage{amsmath,amssymb}
+\usepackage{mathtools} 
+\usepackage{xcolor}
+\usepackage[indonesian]{babel}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage{tikz}
+\usepackage{enumitem}   
+\usepackage{booktabs}   
+\usepackage{listings}   
+\usepackage{xcolor}     
+\usepackage{float}
+
+\hypersetup{
+    colorlinks=false,
+    pdfborder={0 0 0}
+}
+
+
+\definecolor{linkgray}{RGB}{230,230,230}
+
+\newcommand{\highlightlink}[2]{%
+  \href{#1}{\colorbox{linkgray}{\textcolor{black}{#2}}}%
+}
+
+\titleformat{\section}
+  {\bfseries\Large}           
+  {\thesection}{1em}{}        
+\titleformat{\subsection}
+  {\bfseries\large}           
+  {\thesubsection}{1em}{} 
+
+
+
+
+
+% ---------- Fancyhdr ----------
+\fancypagestyle{myfancy}{
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0.1pt}
+    \renewcommand{\footrulewidth}{0.1pt}
+    \lhead{\includegraphics[height=1.3cm]{headerlogo.png}}
+    \fancyhead[R]{\textbf{IF2123 Aljabar Linier dan Geometri}\\
+    Laporan Tugas Besar 1\\
+    \textit{Semester I 2025/2026}}
+    \fancyfoot[R]{Halaman \thepage\ dari \pageref{LastPage}}
+}
+
+\addto\captionsindonesian{%
+  \renewcommand{\bibname}{}%
+  \renewcommand{\refname}{}%
+}
+\patchcmd{\thebibliography}{\section*{\refname}}{}{}{}
+\patchcmd{\thebibliography}{\vspace*{-.5em}}{}{}{}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}     % removes page number from this page
+\centering
+
+% --- Title block
+\vspace{2em}
+{\Large\bfseries Laporan Tugas Besar 2\par}
+\vspace{0.5em}
+{\large\textsc{IF2123 Aljabar Linier dan Geometri}\par}
+{\scshape Sistem Persamaan Linier, Determinan, dan Penerapannya\par}
+{\normalsize\scshape Semester I Tahun 2025/2026\par}
+\vspace{3em}
+Apa \\
+\medskip
+\includegraphics[width=0.5\textwidth]{coverbertiga.jpg}\\
+\vspace{2em}
+{\large
+Disusun Oleh : \\
+13524087 Muhammad Fakhry Zaki\\
+13524090 Nashiruddin Akram\\
+13524093 Reinsen Silitonga\par}
+
+
+\vspace{9em}
+{\large
+\textsc{Laboratorium Ilmu dan Rekayasa Komputasi}\par
+\textsc{Program Studi Teknik Informatika}\par
+\textsc{Sekolah Teknik Elektro dan Informatika}\par
+\textsc{Institut Teknologi Bandung}\par}
+
+\end{titlepage}
+% 
+\thispagestyle{empty} 
+\vspace{2cm}
+\vspace{0.3cm}
+\vfill
+
+
+% mulaaaaaai
+\clearpage
+% header ya
+\setlength{\headheight}{25pt}
+\setlength{\headsep}{26pt}
+\pagestyle{myfancy}
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+\section{Pendahuluan}
+
+\subsection{Kisah}
+Di Desa Konohagakure, hiduplah dua orang mahasiswa Teknik Informatika bernama Ayu dan Asep
+Kasep. Akhir-akhir ini, Ayu merasa kewalahan memahami materi dekomposisi matriks yang diajarkan
+dalam mata kuliah IF2123 Aljabar Linier dan Geometri karena ketimbang memperhatikan penjelasan
+dosen di depan, ia malah asyik doomscrolling di media sosial. Supaya bisa bertanggung jawab kepada
+kedua orang tuanya yang telah membiayai kuliahnya, Ayu pun bertekad untuk memperbaiki situasi
+dengan belajar ke perpustakaan. Sesampainya di sana, ia takjub akan banyaknya koleksi buku yang
+tersedia. Sejak saat itu, Ayu pun gemar mengunjungi perpustakaan untuk mengeksplorasi berbagai
+macam buku yang menarik minatnya.
+
+Di sisi lain, Asep adalah seorang mahasiswa yang bekerja paruh waktu sebagai pustakawan di perpus-
+takaan kampus. Sejak Ayu mulai rajin berkunjung ke perpustakaan, Asep sering membantunya mencari
+buku-buku yang diinginkannya. Awalnya, Ayu mengira Asep adalah seorang performative male yang
+hanya ingin pamer di hadapannya. Apalagi, Asep sering sekali minum matcha. Namun, seiring berjalan-
+nya waktu, Ayu menyadari bahwa Asep adalah sosok yang cerdas dan tulus dalam membantu sesama.
+Asep juga sadar bahwa Ayu adalah pribadi yang tekun dan pantang menyerah. Akhirnya, mereka pun
+jatuh cinta.
+
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.5\linewidth]{hinny.jpg} 
+  
+  \captionsetup{font=small}
+  \vspace{-5pt}
+  \caption{Anggaplah ini Ayu dan Asep.}
+  
+  {\scriptsize
+    \text{Sumber:} 
+    \begin{tikzpicture}[baseline=(N.base)]
+        \node[
+            fill=black!10,
+            rounded corners=3pt,
+            inner sep=2.5pt,
+            anchor=base
+        ] (N) {
+            \href{https://www.harrypotter.com/features/the-most-memorable-moments-in-the-hogwarts-library/}{%
+                \color{black!60}Jaap Buitendijk; Copyright 2007 Warner Bros. Ent.; Harry Potter Publishing Rights J.K.R.%
+            }
+        };
+    \end{tikzpicture}
+  }
+  \label{fig:ayu-asep}
+\end{figure}
+
+Asep menyadari bahwa Ayu sering kali kesulitan menemukan buku yang diinginkannya atau melanjutkan bacaan dari buku yang pernah dipinjamnya sebelumnya. Hal ini dikarenakan sistem pencarian
+buku di perpustakaan yang masih konvensional dan kurang efisien. Melihat hal tersebut, Asep terinspirasi
+untuk mengembangkan sebuah sistem temu balik informasi berbasis singular value decomposition (SVD)
+dan vektor eigen yang dapat membantu Ayu dan pengunjung perpustakaan lainnya dalam menemukan
+buku dengan lebih mudah dan cepat.
+
+Untuk membuktikan bahwa mahasiswa Teknik Informatika memanglah solid, mari kita bantu Asep
+dalam merancang dan mengimplementasikan sistem temu balik informasi tersebut dengan memanfaatkan
+konsep-konsep aljabar linier yang telah kita pelajari di mata kuliah IF2123 Aljabar Linier dan Geometri.
+
+\clearpage
+\subsection{Tujuan}
+Pada Tugas Besar 2 ini, kita akan mengembangkan sebuah aplikasi web untuk sistem perpustakaan dig-
+ital. Anda akan diberikan sebuah dataset berisi koleksi buku dengan rincian judul, konten (berupa file
+txt), dan sampul (berupa file jpg). Aplikasi ini harus mampu menampilkan daftar buku dalam dataset
+dengan paginasi , menampilkan konten buku untuk dibaca, melakukan pencarian buku berdasarkan in-
+put sampul gambar dari penggunaan atau kata kunci teks dari pengguna, serta memberikan rekomendasi
+buku yang relevan berdasarkan buku yang sedang dibaca.
+
+\clearpage
+\section{Dasar Teori}
+
+\subsection{Eigenvalue dan Eigenvector}
+
+Eigenvalue dan eigenvector merupakan konsep fundamental dalam aljabar linear yang menjelaskan bagaimana suatu transformasi linear bekerja terhadap arah tertentu dalam ruang vektor. Untuk sebuah matriks persegi $A$, suatu vektor tak–nol $v$ disebut \textit{eigenvector} jika transformasi $A v$ menghasilkan vektor yang masih searah dengan $v$, sehingga memenuhi
+\[
+A v = \lambda v,
+\]
+dengan $\lambda$ merupakan \textit{eigenvalue} yang menunjukkan faktor skala perubahan arah tersebut. Eigenvalue diperoleh dengan menyelesaikan persamaan karakteristik
+\[
+\det(A - \lambda I) = 0,
+\]
+dan eigenvectornya ditemukan dengan menyelesaikan $(A - \lambda I)v = 0$. Secara geometris, eigenvector menunjukkan arah yang dipertahankan oleh transformasi matriks, sedangkan eigenvalue menggambarkan seberapa besar arah tersebut diregangkan atau diperkecil. Dalam konteks data seperti gambar, eigenvector dapat menunjukkan arah variasi terbesar pada data, sementara eigenvalue menunjukkan besar variasinya. Eigenvalue dan eigenvector ini sangat efektif untuk pencarian, baik LSA maupun PCA, karena eigenvalue dan eigenvector ini bisa digunakan untuk menemukan komponen-komponen utama matriks sehingga bisa lebih tepat dalam menentukan kemiripan.   
+
+\subsection{Singular Value Decomposition (SVD)}
+
+Singular Value Decomposition (SVD) merupakan teknik dekomposisi matriks yang lebih umum dibandingkan eigendecomposition. Untuk matriks data $X \in \mathbb{R}^{m \times n}$, SVD menuliskan
+\[
+X = U \Sigma V^T,
+\]
+dengan:
+\begin{itemize}
+    \item $U$ adalah matriks \textit{left singular vectors},
+    \item $\Sigma$ adalah matriks diagonal berisi \textit{singular values},
+    \item $V$ adalah matriks \textit{right singular vectors}.
+\end{itemize}
+
+Singular values merupakan akar dari eigenvalue matriks $X^T X$ atau $X X^T$, sehingga tetap membawa informasi terkait variasi data. Dalam konteks PCA, kolom–kolom dari $V$ merepresentasikan \textit{principal components} yang menunjukkan fitur–fitur utama dari data. Kemudian kelebihan lain dari SVD antara lain adalah karena metode ini bisa memerikan solusi untuk matriks yang tidak berbentuk persegi sehingga gambar-gambar dan matriks teks yang akan dijadikan query bisa tetap mempertahankan bentuk awalnya.
+
+\subsection{Alasan Penggunaan SVD Dibandingkan Eigendecomposition}
+
+SVD lebih cocok digunakan dalam tugas besar ini karena dataset gambar direpresentasikan sebagai matriks berdimensi besar yang tidak selalu berbentuk persegi. PCA tradisional dengan eigendecomposition memerlukan perhitungan eigen terhadap matriks kovarians $X^T X$ yang berdimensi sangat besar dan sensitif terhadap kesalahan numerik. Sebaliknya, SVD dapat bekerja langsung pada matriks $X$ tanpa perlu membentuk matriks kovarians, sehingga lebih stabil, efisien, dan mampu menangani data berukuran tinggi namun dengan jumlah sampel terbatas. Oleh karena itu, PCA modern hampir selalu menggunakan SVD karena lebih aman secara numerik dan lebih fleksibel.
+
+Kemudian, alasan berikutnya adalah karena SVD memungkinkan pemilihan peringkat rendah (low-rank approximation) secara lebih alami melalui pemotongan singular values terbesar. Pendekatan SVD ini mampu menangkap struktur utama gambar sambil juga menghilangkan komponen berfrekuensi tinggi yang cenderung berupa noise. Hal ini menghasilkan representasi fitur yang lebih kompak dan tetap mempertahankan informasi penting.
+
+\subsection{Representasi Fitur Utama oleh Eigenvector Matriks Covariance}
+
+Matriks covariance
+\[
+C = \frac{1}{n} X^T X
+\]
+menggambarkan tingkat korelasi antar fitur dalam data. Eigenvector dari matriks covariance menunjukkan arah dengan variasi terbesar (principal directions), yaitu pola dominan yang timbul dari distribusi data. Sementara itu, eigenvalue–nya menunjukkan seberapa besar variasi yang tertangkap pada arah tersebut. Pada data gambar atau teks, arah dengan variasi terbesar biasanya mencerminkan struktur penting seperti kontur wajah pada citra atau distribusi kata pada teks. Dengan demikian, eigenvector matriks covariance dapat digunakan sebagai fitur utama yang kompak dan informatif.
+
+Karena matriks kovarians bersifat simetris, ia selalu memiliki eigenvalue dan eigenvector yang real dan ortogonal. Hal ini memudahkan proses dekomposisi, seperti pada PCA, untuk memutar arah asli dari data ke arah yang sejajar dengan pola variasi utama. Transformasi ini tidak mengubah data secara keseluruhan, tetapi menyusunnya kembali sehingga fitur–fitur yang paling informatif muncul sebagai komponen-komponen baru. Hasilnya, analisis menjadi lebih efisien karena hanya komponen dengan eigenvalue terbesar yang dipertahankan sebagai representasi paling signifikan dari data.
+
+\subsection{Keterbatasan PCA Berbasis SVD untuk Pencarian Gambar}
+
+Meskipun PCA berbasis SVD banyak digunakan, pendekatan ini memiliki keterbatasan untuk pencarian gambar. PCA hanya mampu menangkap variasi linear, sehingga kurang efektif pada dataset gambar dengan pola non–linear yang kompleks seperti tekstur rumit, pencahayaan bervariasi, atau bentuk objek yang tidak seragam. Metode ini juga sensitif terhadap transformasi seperti rotasi, translasi, dan perubahan skala, sehingga dua gambar yang secara semantik sama dapat memiliki representasi PCA yang berbeda. Selain itu, PCA tidak mengutamakan fitur lokal yang penting, misalnya detail kecil pada wajah. Oleh karena itu, PCA dengan SVD kurang optimal untuk kueri gambar yang memerlukan ketelitian tinggi terhadap detail lokal atau yang memiliki struktur non–linear—kondisi di mana metode berbasis \textit{deep learning} atau embedding non–linear menawarkan kinerja yang lebih baik.
+
+Keterbatasan lain adalah PCA tidak mampu memanfaatkan hubungan lokal antar piksel, padahal informasi lokal seperti tepi, sudut, dan tekstur halus sangat penting untuk pencarian gambar yang akurat. PCA memperlakukan setiap piksel sebagai fitur independen sehingga struktur lokal tidak ditangkap dengan baik. Karena alasan inilah, meskipun PCA berbasis SVD tetap bermanfaat untuk reduksi dimensi awal, metode ini tidak bisa menjadi metode yang benar-benar bagus untuk sistem pencarian gambar.
+
+\section{Desain dan Implementasi}
+
+\subsection{Arsitektur Aplikasi}
+
+Aplikasi \textbf{Accio Books} dibangun dengan arsitektur \textbf{client--server} yang memisahkan antara sisi \textit{frontend} dan \textit{backend}. Pendekatan ini memungkinkan pengembangan paralel serta skalabilitas sistem yang lebih baik.
+
+\subsubsection{Frontend (React + TypeScript + Vite)}
+Bagian frontend bertanggung jawab terhadap antarmuka pengguna dan pengalaman interaksi. Teknologi yang digunakan meliputi:
+\begin{itemize}
+  \item \textbf{React 19} dan \textbf{TypeScript} untuk pembuatan komponen interaktif dan pengamanan tipe data.
+  \item \textbf{Tailwind CSS v4} untuk \textit{utility-first styling}.
+  \item \textbf{Framer Motion} untuk animasi.
+  \item Komunikasi dengan backend melalui REST API menggunakan \texttt{fetch()}.
+\end{itemize}
+
+\subsubsection{Backend (Go)}
+Bagian backend menggunakan bahasa \textbf{Go (Golang)} untuk menangani logika bisnis, pengelolaan data, dan API. Fitur utamanya meliputi:
+\begin{itemize}
+  \item Server HTTP menggunakan \texttt{net/http} atau framework seperti Gin/Echo.
+  \item Integrasi preprocessing dan komputasi numerik (TF--IDF, LSA, PCA) dalam satu proses biner.
+  \item Routing API dan penyajian file statis.
+\end{itemize}
+
+\subsubsection{Data Layer}
+Lapisan data terdiri atas:
+\begin{itemize}
+  \item \texttt{books.json} sebagai metadata buku.
+  \item File teks (\texttt{.txt}) sebagai isi teks buku.
+  \item File gambar (\texttt{.jpg}) sebagai sampul buku.
+  \item Artifak hasil preprocessing berbentuk \texttt{.npy} untuk hasil LSA dan PCA yang telah dihitung sebelumnya.
+\end{itemize}
+
+Alur komunikasi sistem:
+\begin{verbatim}
+User → React UI → Go HTTP Server → Preprocessing Functions → Preprocessed Data
+                                 ↓
+                           Image/Text Search Logic
+\end{verbatim}
+
+
+\subsection{Teknologi yang Digunakan}
+
+\subsubsection{Frontend}
+\begin{itemize}
+  \item React 19.2.0
+  \item TypeScript
+  \item Vite 7.2
+  \item Tailwind CSS 4.1
+  \item Framer Motion 12
+  \item React Router DOM 7.9
+  \item Lucide React
+\end{itemize}
+
+\subsubsection{Backend}
+\begin{itemize}
+  \item Go 1.21+
+  \item \texttt{net/http} atau Gin/Echo
+  \item Gonum untuk komputasi numerik (SVD, matriks)
+  \item Snowball Stemmer untuk stemming teks
+  \item \texttt{encoding/json} untuk serialisasi JSON
+\end{itemize}
+
+\subsubsection{Algoritma Utama}
+\begin{itemize}
+  \item \textbf{Latent Semantic Analysis (LSA)} untuk pencarian teks.
+  \item \textbf{Principal Component Analysis (PCA)} untuk pencarian gambar.
+  \item \textbf{TF--IDF} untuk representasi dokumen.
+  \item \textbf{Cosine Similarity} untuk ranking hasil pencarian.
+\end{itemize}
+
+
+\subsection{Struktur Program}
+
+Struktur proyek secara umum:
+\begin{verbatim}
+algeo2-apa/
+├── data/                  # Dataset dan preprocessing artifacts
+│   ├── books.json         # Metadata buku
+│   ├── covers/            # Sampul buku (jpg)
+│   ├── txt/               # Konten buku (txt)
+│   └── preproc/           # Artifak hasil preprocessing (.npy)
+│
+├── src/
+│   ├── backend/           # Kode Go server dan preprocessing
+│   └── frontend/          # Kode React + TypeScript
+│
+├── docs/                  # Dokumentasi
+└── test/                  # Unit test
+\end{verbatim}
+
+
+\subsection{Cara Kerja dan Alur Program}
+
+\subsubsection{Startup dan Preprocessing}
+Saat backend dijalankan dengan:
+\begin{verbatim}
+cd src/backend
+go run server.go
+\end{verbatim}
+
+Proses yang terjadi:
+\begin{enumerate}
+  \item Inisialisasi server dan pengecekan file preprocessing di \texttt{data/preproc/}.
+  \item Jika belum ada hasil preprocessing, maka sistem menjalankan dua tahap:
+  \begin{itemize}
+    \item \textbf{Image Preprocessing (PCA)} melalui \texttt{ImageProcess/preprocessing.exe}.
+    \item \textbf{Text Preprocessing (LSA)} melalui \texttt{TextProcess/text\_preprocessing.exe}.
+  \end{itemize}
+  \item Registrasi seluruh endpoint API:
+  \begin{itemize}
+    \item \texttt{/api/books}
+    \item \texttt{/api/search-text}
+    \item \texttt{/api/search-image}
+    \item \texttt{/api/search-text-file}
+    \item \texttt{/api/recommend/\{id\}}
+  \end{itemize}
+  \item Server siap melayani permintaan di \texttt{http://localhost:8000}.
+\end{enumerate}
+
+
+\subsubsection{Frontend Startup}
+Pada sisi frontend, aplikasi dijalankan melalui:
+\begin{verbatim}
+cd src/frontend
+npm install
+npm run dev
+\end{verbatim}
+
+\noindent
+Vite akan menjalankan \textit{development server} di \texttt{http://localhost:5174/} serta mengonfigurasikan \textit{proxy} menuju backend di port 8000.
+
+\subsubsection{Search Flow}
+\begin{enumerate}
+  \item \textbf{Search by Title/Topic}: query teks dikirim melalui endpoint \texttt{/api/search-text}.
+  \item \textbf{Search by Image}: file gambar dikirim dengan metode \texttt{POST} ke \texttt{/api/search-image}, lalu diproyeksikan ke ruang fitur PCA.
+  \item \textbf{Search by Document}: file teks diunggah dan diproses menggunakan LSA, lalu dicocokkan dengan embedding dokumen lain.
+\end{enumerate}
+
+\subsubsection{Detail Page dan Rekomendasi}
+Ketika pengguna memilih buku, frontend mengirim dua permintaan paralel:
+\begin{itemize}
+  \item \texttt{/api/book/\{id\}} untuk detail buku lengkap.
+  \item \texttt{/api/recommend/\{id\}} untuk rekomendasi berbasis kesamaan konten (cosine similarity antar vektor embedding di ruang LSA).
+\end{itemize}
+
+\subsubsection{Navigasi dan Pengembalian ke Halaman Awal}
+Ketika pengguna menekan tombol \textit{Back to Home}, status pencarian direset, dan daftar buku ditampilkan kembali menggunakan hasil dari endpoint \texttt{/api/books}.
+
+\clearpage
+\section{Eksperimen}
+
+\subsection{Pencarian Berdasarkan Judul Buku}
+
+\subsubsection{Kasus Uji 1}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{cariJudul1.png}
+            \caption*{Gambar 4.1.1.1 Mencari Buku Berdasarkan Label Judul "a" (Bagian Atas)}
+            \label{fig:placeholder}
+        \end{figure}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{cariJudul2.png}
+            \caption*{Gambar 4.1.1.2 Mencari Buku Berdasarkan Label Judul "a" (Bagian Bawah)}
+            \label{fig:placeholder}
+        \end{figure}  
+\subsubsection{Kasus Uji 2}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{cariJudul3.png}
+            \caption*{Gambar 4.1.2.1 Mencari Buku Berdasarkan Label Judul "holme"}
+            \label{fig:placeholder}
+        \end{figure}
+        
+\subsubsection{Kasus Uji 3}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{cariJudul4.png}
+            \caption*{Gambar 4.1.3.1 Mencari Buku Berdasarkan Label Judul "hello world"}
+            \label{fig:placeholder}
+        \end{figure}
+\subsubsection{Analisis}
+Pada pencarian judul ini, algoritma yang kami gunakan adalah algoritma \textit{substring matching} biasa, yakni mecocokkan \textit{keyword} yang dicari dengan judul dari buku-buku yang ada. Algoritma kami juga menggunakan fungsi \textit{lower}, baik untuk \textit{keyword} yang dicari maupun untuk judul bukunya, agar pencarian dapat dilakukan dengan huruf kecil ataupun kapital. Kemudian, untuk pengurutan judul buku mana yang muncul terlebih dahulu, kami menggunakan perbandingan antara panjang \textit{keyword} yang dicari dengan panjang judul buku sehingga ketika terdapat dua buku yang sama-sama cocok dengan suatu \textit{keyword}, buku yang panjang judulnya lebih pendek akan muncul terlebih dahulu. 
+
+\subsection{Pencarian Berdasarkan Sampul Buku}
+\subsubsection{Kasus Uji 1}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{cariGambar1.png}
+            \caption*{Gambar 4.2.1.1 Mencari Buku Berdasarkan Gambar Sampul Test Case 1}
+            \label{fig:placeholder}
+        \end{figure}
+\subsubsection{Kasus Uji 2}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{cariGambar2.png}
+            \caption*{Gambar 4.2.2.1 Mencari Buku Berdasarkan Gambar Sampul Test Case 2}
+            \label{fig:placeholder}
+        \end{figure}
+\subsubsection{Kasus Uji 3}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{tc3img.png}
+            \caption*{Gambar 4.2.3.1 Mencari Buku Berdasarkan Gambar Sampul Test Case 3}
+            \label{fig:placeholder}
+        \end{figure}
+\subsubsection{Kasus Uji 4}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{tc4img.png}
+            \caption*{Gambar 4.2.4.1 Mencari Buku Berdasarkan Gambar Sampul Test Case 4}
+            \label{fig:placeholder}
+        \end{figure}
+\begin{figure}[H]
+            \centering
+            \includegraphics[height=6cm, keepaspectratio]{tc4.jpg}
+            \caption*{Gambar 4.2.4.2 Test Case 4}
+            \label{fig:placeholder}
+        \end{figure}
+\subsubsection{Kasus Uji 5}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{tc5img.png}
+            \caption*{Gambar 4.2.5.1 Mencari Buku Berdasarkan Gambar Sampul Test Case 5}
+            \label{fig:placeholder}
+        \end{figure}
+\begin{figure}[H]
+            \centering
+            \includegraphics[height=6cm, keepaspectratio]{tc5.jpg}
+            \caption*{Gambar 4.2.5.2 Test Case 5}
+            \label{fig:placeholder}
+        \end{figure}
+\subsubsection{Analisis}
+Algoritma yang digunakan dalam kode ini adalah Pencarian Gambar Berbasis Prinsip Komponen Utama (PCA), yang bertujuan untuk menemukan gambar-gambar yang paling mirip dengan gambar kueri. Prosesnya dimulai dengan memuat hasil pra-pemrosesan PCA, yaitu vektor rata-rata (mean), matriks basis utama (Uk), dan koefisien PCA (\texttt{coeffs}) dari gambar-gambar yang sudah ada, serta ID gambarnya.
+
+Kemudian, gambar kueri diubah menjadi skala abu-abu dan disentrasikan dengan mengurangi vektor rata-rata. Selanjutnya, gambar kueri yang sudah disentrasikan diproyeksikan ke ruang PCA dengan mengalikannya dengan matriks basis utama (Uk) untuk mendapatkan koefisien kueri (\texttt{q\_coeff}).
+
+Koefisien kueri ini kemudian dibandingkan dengan koefisien setiap gambar dalam basis data, dan hasilnya diurutkan secara menurun untuk menampilkan $k$ gambar dengan tingkat kemiripan tertinggi, yang secara empiris menunjukkan hasil yang memuaskan di mana gambar yang dimaksud selalu menjadi hasil pertama pada 5 kasus uji pencarian gambar yang dilakukan.
+
+\subsection{Rekomendasi Buku}
+\subsubsection{Kasus Uji 1}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{cariRekomendasi1.png}
+            \caption*{Gambar 4.3.1.1 5 Buku Rekomendasi dari Buku ID 1661 (The Adventures of Sherlock Holmes)}
+            \label{fig:placeholder}
+        \end{figure}
+\subsubsection{Kasus Uji 2}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{tc2rec.png}
+            \caption*{Gambar 4.3.2.1 5 Buku Rekomendasi dari Buku ID 4705 (A Treatise of Human Nature)}
+            \label{fig:placeholder}
+        \end{figure}
+\subsubsection{Analisis}
+Pada fungsi rekomendasi buku, algoritma yang digunakan adalah \textit{Latent Semantic Analysis} (LSA), sebuah metode yang bertujuan menemukan buku dengan kesamaan topik tertinggi. Prosesnya dimulai dengan mengambil representasi topik dari buku yang dijadikan kueri (\textit{bookID}), yaitu sebuah vektor laten $q_{\text{vec}}$ yang telah disimpan dalam matriks $D$. Vektor topik buku kueri ini kemudian dibandingkan dengan representasi topik dari seluruh buku lain menggunakan metode \textit{cosine similarity}. Hasil perbandingan tersebut kemudian diurutkan secara menurun berdasarkan nilai similaritas, sehingga buku yang paling mirip secara semantik akan muncul di urutan teratas.
+
+Berdasarkan dua kasus uji yang dilakukan, algoritma ini telah berhasil merekomendasikan buku-buku yang memiliki kesamaan tema dengan buku utama. Pada kasus uji pertama (\textit{Sherlock Holmes}), kelima buku rekomendasi cocok sempurna dengan hasil yang diharapkan, bahkan dengan urutan yang sama persis. Pada kasus uji kedua (\textit{A Treatise of Human Nature}), tiga dari lima buku yang diharapkan berhasil masuk dalam daftar rekomendasi teratas dengan urutan yang sesuai, dan buku keempat yang diharapkan (ID: 3800) ditemukan di posisi ke-8.
+
+Perbedaan hasil ini dapat terjadi karena beberapa faktor teknis: 
+(1) LSA menggunakan \textit{randomized SVD} yang melibatkan proyeksi acak, sehingga setiap eksekusi dapat menghasilkan variasi kecil pada hasil akhir; 
+(2) pemilihan parameter seperti jumlah dimensi laten ($k$), ukuran \textit{vocabulary}, dan proses penyaringan \textit{document frequency} mempengaruhi representasi topik; 
+(3) proses \textit{preprocessing} teks yang kompleks—mulai dari tokenisasi, stemming, hingga pembuatan matriks TF-IDF—dapat berbeda implementasinya antar program meskipun menggunakan algoritma yang sama secara konseptual.
+
+Meskipun demikian, hasil yang diperoleh tetap menunjukkan bahwa algoritma LSA bekerja dengan baik dalam menangkap kesamaan semantik antar dokumen, di mana buku-buku yang direkomendasikan memiliki relevansi topik yang tinggi dengan buku kueri.
+
+\subsection{Pencarian Berdasarkan Dokumen (Bonus)}
+\subsubsection{Kasus Uji 1}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{tc1doc.png}
+            \caption*{Gambar 4.4.1.1 Mencari Buku Berdasarkan Dokumen Text dari Buku ID 1661 (The Adventures of Sherlock Holmes)}
+            \label{fig:placeholder}
+        \end{figure}
+\subsubsection{Kasus Uji 2}
+\begin{figure}[H]
+            \centering
+            \includegraphics[width=0.5\linewidth]{tc2doc.png}
+            \caption*{Gambar 4.4.2.1 Mencari Buku Berdasarkan Dokumen Text dari Buku ID 135 (LES MISÉRABLES)}
+            \label{fig:placeholder}
+        \end{figure}
+\subsubsection{Analisis}
+Pada fungsi pencarian berbasis berkas teks (\texttt{runSearchFile}), algoritma utama yang digunakan adalah Analisis Semantik Laten (LSA) untuk menemukan dokumen dengan topik atau makna yang paling mirip dengan berkas teks yang Anda masukkan sebagai kueri. Pertama, isi berkas kueri diproses dan diubah menjadi representasi matematis $(\text{qTFIDF})$. Representasi ini kemudian diterjemahkan ke dalam "bahasa topik tersembunyi" LSA $(\text{qk})$ menggunakan data yang sudah ada (matriks $\text{U}$ dan $\sigma$). Vektor topik kueri $(\text{qk})$ ini lantas  dengan representasi topik dari semua dokumen di basis data $(\text{D})$ melalui perhitungan Kesamaan Kosinus. Berdasarkan tingkat kemiripan ini, dokumen-dokumen diurutkan secara menurun, sehingga dokumen dengan topik yang paling selaras muncul di urutan teratas. Lebih lanjut, dari 2 kasus uji yang dilakukan, algoritma ini menunjukkan kinerja yang sangat baik, di mana buku yang paling sesuai dengan teks masukan selalu menjadi hasil pertama yang ditampilkan.
+
+\clearpage
+\section{Penutup}
+\subsection{Kesimpulan}
+Setelah mengerjakan tugas besar 2 ini, kami merasakan banyak sekali manfaat dari mengerjakan proyek aplikasi E-Library ini, seperti bisa memahami konsep-konsep aljabar linier yang lebih kompleks, kemudian benar-benar menerapkannya ke dalam sistem yang digunakan sehari-hari dengan memanfaatkan PCA untuk pencarian gambar dan LSA untuk rekomendasi teks. Kami jadi bisa melihat secara langsung bagaimana eigenvector, singular values, dan ruang vektor laten menjadi hal yang menentukan pencarian teks ataupun gambar seperti yang dilakukan \textit{search engine}. Seluruh rangkaian perhitungan—mulai dari konversi sampul menjadi vektor, normalisasi, perhitungan SVD, hingga pembentukan embedding dokumen benar-benar memberi kami pemahaman baru tentang bagaimana teori yang selama ini kami pelajari di kelas bekerja dalam skenario nyata.
+
+Kemudian untuk penyajiannya kami juga ditugaskan untuk membuat web sendiri, kami juga belajar banyak mengenai pengelolaan data, integrasi frontend dan backend, serta bagaimana menyusun arsitektur aplikasi yang tidak hanya, tetapi juga nyaman digunakan. Setelah mencoba serangkaian uji coba dan eksperimen, kami cukup puas karena hasilnya konsisten dengan ekspektasi dan cukup relevan dengan kebutuhan pengguna. Pada akhirnya, kami merasa bahwa pengerjaan tugas ini memberikan pengalaman yang sangat baik. Pengerjaan ini membuat kami semakin memahami bahwa rumus-rumus dan metode-metode dekomposisi matriks yang diajarkan di kelas, walaupun terasa sulit dan tidak berguna, tapi ternyata punya banyak manfaat dalam teknologi yang kami gunakan sehari-hari.
+
+\subsection{Saran}
+Selama pengerjaan, ada beberapa hal yang menurut kami bisa membuat pengalaman kerja mahasiswa menjadi lebih mulus ke depannya. Salah satunya adalah penyediaan dataset kecil versi “debug” agar kelompok dapat melakukan validasi fungsi PCA dan LSA tanpa harus memproses keseluruhan dataset dari awal setiap kali terjadi kesalahan kecil. Kemudian, penjelasan spesifikasi juga mungkin bisa lebih diperjelas lagi agar tidak terjadi miss (walaupun miss kecil doang) lagi, yakni untuk implementasi pencarian LSA karena awalnya kami mengira pencarian LSA sama seperti pencarian PCA. Selain dari itu, kami merasa penugasan tugas besar 2 ini sudah sangat baik dan rapi.
+
+
+\subsection{Refleksi}
+\subsubsection{Refleksi Fakhry}
+Tugas Besar Algeo yang kedua ini menurut saya cukup lebih sulit dibandingkan dengan tugas besar yang pertama. Di tugas besar yang pertama, kami hanya perlu mengimplementasikan operasi-operasi matriks sederhana seperti yang diajarkan di kelas sehingga meskipun lebih banyak yang harus dikerjakan, saya merasa tugas besar yang pertama masih lebih mudah. Sedangkan untuk tugas besar yang kedua, walaupun garis besar materinya sudah diajarkan di kelas juga, tetapi hal yang harus diimplementasikan itu jauh lebih kompleks sehingga meskipun tugasnya lebih sedikit saya merasa ini jauh lebih sulit. Namun, pada akhirnya saya tetap merasa senang karena level kepuasannya juga lebih tinggi ketika berhasil mengimplementasikan tugas yang lebih kompleks. Terima kasih untuk seluruh Asisten Mata Kuliah Aljabar Linier dan Geometri Semester Gamjil Tahun Ajaran 2025/2026
+
+\subsubsection{Refleksi Akram}
+Tugas besar yg menurut saya sebenarnya tidak masuk akal karena kami belum sama sekali belajar tentang WebDev. Namun, seiring dengan keberjalanan tugas besar ini, saya justru berterimakasih sekali karena tugas besar ini, saya menjadi 'terpaksa' untuk belajar hal terkait WebDev mulai dari Backend, Frontend tipis2 dan khususnya deployment yang merupakan pengalaman baru bagi saya. Terimakasih saya ucapkan kepada Asisten2 Algeo karena telah membuat Tubes 1 dan 2 yang menyenangkan dan tentunya mempererat pertemanan.
+
+\subsubsection{Refleksi Reinsen}
+Pertama-tama saya mengucapkan "izin" terlebih dahulu agar semuanya aman dan tentram. Tugas besar kali ini cukup menarik karena menggunakan web. Hal tersebut membuat saya melanjutkan pembelajaran mandiri saya terkait web dev. Namun, untuk backend dari tugas ini sangat sulit menurut saya. Bahasa Go cukup unik, dibilang mudah dipelajari juga ga, dibilang susah juga ga. Algoritmanya sangat sulit bagi saya, banyak yang harus dipelajari di luar materi perkuliahan. Itu semua berdampak baik bagi saya. Pengetahuan saya menjadi lebih berkembang, dan semakin percaya diri untuk membuat karya-karya di github. Terima kasih untuk seluruh asisten algeo di tahun ini.
+
+\clearpage
+\section{Daftar Pustaka}
+\begin{thebibliography}{00}
+
+\bibitem{b1} Wikipedia contributors, ``Power iteration,'' Wikipedia, The Free Encyclopedia. [Online]. Available: \url{https://en.wikipedia.org/wiki/Power_iteration}. [Accessed: Nov. 25, 2025].
+
+\bibitem{b2} G. Gundersen, ``Randomized SVD,'' \textit{Gregory Gundersen's Blog}, Jan. 17, 2019. [Online]. Available: \url{https://gregorygundersen.com/blog/2019/01/17/randomized-svd/}. [Accessed: Nov. 28, 2025].
+
+\bibitem{b3} R. Munir, ``Aljabar Geometri: Singular Value Decomposition (Bagian 1),'' Program Studi Informatika, Sekolah Teknik Elektro dan Informatika, Institut Teknologi Bandung, 2025. [Online]. Available: \url{https://informatika.stei.itb.ac.id/~rinaldi.munir/AljabarGeometri/2025-2026/Algeo-21-Singular-value-decomposition-Bagian1-2025.pdf}. [Accessed: Nov. 23, 2025].
+
+\bibitem{b4} R. Munir, ``Aljabar Geometri: Dekomposisi QR,'' Program Studi Informatika, Sekolah Teknik Elektro dan Informatika, Institut Teknologi Bandung, 2025. [Online]. Available: \url{https://informatika.stei.itb.ac.id/~rinaldi.munir/AljabarGeometri/2025-2026/Algeo-24-Dekomposisi-QR-2025.pdf}. [Accessed: Nov. 30, 2025].
+
+\bibitem{b5} freeCodeCamp.org, ``React \& TypeScript – Course for Beginners,'' YouTube, Jan. 25, 2022. [Online]. Available: \url{https://youtu.be/FJDVKeh7RJI}. [Accessed: Nov. 23, 2025].
+
+\end{thebibliography}
+
+
+\section{Lampiran}
+\begin{itemize}
+    \item Tautan Repository \\
+    \url{https://github.com/IRK-23/algeo2-apa}
+    \item Tautan Aplikasi Web yang Telah Dideploy \\
+    \url{https://acciobooks.netlify.app/}
+\end{itemize}
+
+
+\end{document}
