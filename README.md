@@ -62,7 +62,7 @@ Prerequisites: Go 1.21+ installed
 
 ```powershell
 cd src/backend
-go run .
+go run server.go
 ```
 
 The backend will start on `http://localhost:8000`. On first run, it may build preprocessing binaries automatically.
