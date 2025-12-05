@@ -1,0 +1,9 @@
+scikit-learn>=1.0
+scipy>=1.7
+numpy>=1.21
+fastapi
+uvicorn
+python-multipart
+nltk
+Sastrawi
+
