@@ -185,7 +185,17 @@ export const searchByTitle = async (query: string) => {
   }
 
   const data = await res.json();
-  return (data.matches ?? []) as Book[];
+  // Map response and exclude similarity for title search
+  const books = (data.matches ?? []).map((item: any) => ({
+    id: Number(item.id),
+    title: item.title,
+    author: item.author,
+    synopsis: item.synopsis,
+    content: item.content,
+    cover_image: item.cover_image,
+    // Don't include similarity for title search
+  })) as Book[];
+  return books;
 };
 
 export const searchByTopic = async (query: string, k: number = 5) => {
@@ -197,7 +207,17 @@ export const searchByTopic = async (query: string, k: number = 5) => {
     throw new Error(`API error: ${res.status} - Could not search by topic.`);
   }
   const data = await res.json();
-  return (data.matches ?? []) as Book[];
+  // Map response and exclude similarity for topic search
+  const books = (data.matches ?? []).map((item: any) => ({
+    id: Number(item.id),
+    title: item.title,
+    author: item.author,
+    synopsis: item.synopsis,
+    content: item.content,
+    cover_image: item.cover_image,
+    // Don't include similarity for topic search
+  })) as Book[];
+  return books;
 };
 
 export const fetchBook = async (id: number) => {
@@ -236,8 +256,17 @@ export const fetchRecommendations = async (bookId: number) => {
   }
 
   const data = await res.json();
-  // Asumsi backend mengembalikan { "recommendations": [...] }
-  return (data.recommendations ?? []) as Book[];
+  // Map dari response field names ke Book interface
+  const books = (data.recommendations ?? []).map((item: any) => ({
+    id: Number(item.id),
+    title: item.title,
+    author: item.author,
+    synopsis: item.synopsis,
+    content: item.content,
+    cover_image: item.cover_image,
+    similarity: item.similarity, // Include similarity for display
+  })) as Book[];
+  return books;
 };
 
 export const searchByDocument = async (file: File) => {

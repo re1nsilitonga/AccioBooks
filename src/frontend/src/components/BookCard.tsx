@@ -24,6 +24,11 @@ const BookCard: React.FC<BookCardProps> = ({ book }) => {
           alt={book.title}
           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         />
+        {book.similarity !== undefined && book.similarity > 0 && (
+          <div className="absolute top-3 right-3 bg-brand-red text-white px-3 py-1 rounded-full text-sm font-bold shadow-lg">
+            {(book.similarity * 100).toFixed(1)}%
+          </div>
+        )}
         <div
           className="
                       absolute inset-0 bg-gradient-to-t 
